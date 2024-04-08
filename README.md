@@ -39,14 +39,14 @@ the plain simple standard and out-of-the-box `javac`.
 
 ```shell
 javac -source 11 -target 11 -nowarn -XDignore.symbol.file \
-	  -d aeonics.system/bin \
-	  --module-source-path . \
-	  --module aeonics.system
+      -d aeonics.system/bin \
+      --module-source-path . \
+      --module aeonics.system
 
 jar -c --file=ae.jar \
     --main-class=aeonics.Boot \
-	-C aeonics.system/bin/aeonics.system \
-	.
+    -C aeonics.system/bin/aeonics.system \
+    .
 ```
 
 ### 2. Run
@@ -57,8 +57,8 @@ nothing is yet as effective as the plain old `java` command.
 ```shell
 java -DSYSTEM_PLUGIN_PATH=plugins \
      -DMANAGER_LOGGER_LEVEL=800 \
-	 --module-path ae.jar \
-	 --module aeonics.system/aeonics.Boot
+     --module-path ae.jar \
+     --module aeonics.system/aeonics.Boot
 ```
 
 ## Contributing
