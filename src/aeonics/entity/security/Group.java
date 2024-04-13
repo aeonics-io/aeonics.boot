@@ -1,0 +1,45 @@
+package aeonics.entity.security;
+
+import aeonics.entity.Entity;
+import aeonics.manager.Security;
+import aeonics.template.Item;
+import aeonics.template.Parameter;
+import aeonics.template.Relationship;
+import aeonics.template.Template;
+import aeonics.util.StringUtils;
+
+/**
+ * This item plays a role in the definition of the {@link Security}.
+ * It represents a group of {@link User}. All users inherit the {@link Role} of the group(s) they are member of.
+ */
+public class Group implements Item<Group.Type>
+{
+	/**
+	 * Superclass for all group entities.
+	 */
+	public static class Type extends Entity
+	{
+		/**
+		 * Hardcoded category to the {@link Role} class
+		 */
+		public final String category() { return StringUtils.toLowerCase(Group.class); }
+	}
+	
+	public Class<? extends Group.Type> entity() { return Group.Type.class; }
+	
+	public Template<? extends Group.Type> template()
+	{
+		return new Template<Group.Type>(entity(), Group.class, Group.class)
+			.creator(Group.Type::new)
+			.summary("Group")
+			.description("A group represents a set of users that share common attributes and/or roles. It is useful if you have predefined security policies and you do not want to defined them on a per-user level.")
+			.add(new Parameter("attributes")
+				.summary("Attributes")
+				.description("Additional group attributes that all users of this group shall inherit."))
+			.add(new Relationship("roles")
+				.category(Role.class)
+				.summary("Roles")
+				.description("List of roles that apply to all users in this group."))
+			;
+	}
+}
