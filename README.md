@@ -8,11 +8,11 @@ Aeonics introduces a Java-based, cloud-native framework designed for scalable
 cell-based architectures. It offers a lightweight, fast, and adaptable runtime 
 environment suited for both edge devices and massive cloud infrastructures.
 
-The system is composed of the *Nucleus Runtime* which is the core of the system.
+The system is composed of the `Nucleus Runtime` which is the core of the system.
 Everything else takes the form of plugins to bring additional functionalities 
 to the system.
 
-Some advanced plugins are branded under the name *Bloodstream*.
+Some advanced plugins are branded under the name `Bloodstream Enterprise Suite`.
 
 ## Objective
 

@@ -1,24 +1,24 @@
 
 The Aeonics software is licensed under two distinct licenses depending on the
-advertized product as either the *Nucleus Runtime* or the 
-*Bloodstream Enterprise Suite*.
+advertized product as either the `Nucleus Runtime` or the 
+`Bloodstream Enterprise Suite`.
 
 The explicit mention of the product and licensing is defined per 
 project or per plugin and applies to the entire code and features 
 available in that project or plugin.
 
-The *Nucleus Runtime* is dual licensed under the latest
-*Aeonics Source Available License* (ASAL) for personal use, and under
-the latest *Aeonics Commercial Software License* (ACSL) for commercial use.
+The **Nucleus Runtime*** is dual licensed under the latest
+`Aeonics Source Available License` (ASAL) for personal use, and under
+the latest `Aeonics Commercial Software License` (ACSL) for commercial use.
 
-The *Bloodstream Enterprise Suite* is distributed under the latest 
-*Aeonics Commercial Software License* (ACSL).
+The **Bloodstream Enterprise Suite** is distributed under the latest 
+`Aeonics Commercial Software License` (ACSL).
 
 ---
 
 # AEONICS SOURCE AVAILABLE LICENSE (ASAL) v0.1
 
-_Last updated: April 10, 2024_
+*Last updated: April 10, 2024*
 
 ## Acceptance
 
@@ -95,34 +95,34 @@ legal claim.
 
 ## Definitions
 
-The _licensor_ is the entity offering these terms, and the _software_ is 
+The **licensor** is the entity offering these terms, and the **software** is 
 the software the licensor makes available under these terms, 
 including any portion of it and in any form including but not limited to source 
 code or compiled executable.
 
-To _modify_ a work means to copy from or adapt all or part of the work in a 
+To **modify** a work means to copy from or adapt all or part of the work in a 
 fashion requiring copyright permission other than making an exact copy. 
 The resulting work is called a modified version of the earlier work.
 
-_you_ refers to the individual or entity agreeing to these terms.
+**you** refers to the individual or entity agreeing to these terms.
 
-_your company_ is any legal entity, sole proprietorship, or other kind of 
+**your company** is any legal entity, sole proprietorship, or other kind of 
 organization that you work for, plus all organizations that have control 
 over, are under the control of, or are under common control with that 
 organization.
 
-_control_ means ownership of substantially all the assets of an entity, 
+**control** means ownership of substantially all the assets of an entity, 
 or the power to direct its management and policies by vote, contract, 
 or otherwise. Control can be direct or indirect.
 
-_your licenses_ are all the licenses granted to you for the software 
+**your licenses** are all the licenses granted to you for the software 
 under these terms.
 
-_use_ means anything you do with the software requiring one of your licenses.
+**use** means anything you do with the software requiring one of your licenses.
 
-_trademark_ means trademarks, service marks, and similar rights.
+**trademark** means trademarks, service marks, and similar rights.
 
-_commercial_ use means using the software in any manner that primarily intends 
+**commercial use** means using the software in any manner that primarily intends 
 to generate revenue. This includes, but is not limited to, using the software 
 in any business environment, using the software to create or deliver commercial 
 products or services, or as part of a for-profit activity. Commercial use 
@@ -130,7 +130,7 @@ also encompasses the use of the software by any organization, including
 for-profit, non-profit, or educational institutions, when used to perform 
 their operational functions.
 
-_personal_ use means using the software for individual purposes that are not 
+**personal use** means using the software for individual purposes that are not 
 intended to generate revenue. This includes, but is not limited to, use of the 
 software for learning, personal projects, or as part of non-commercial 
 activities at home. Personal use is applicable only when the software is used 
@@ -143,7 +143,7 @@ commercial use.
 
 # AEONICS COMMERCIAL SOFTWARE LICENSE (ACSL) v0.1
 
-_Last updated: April 10, 2024_
+*Last updated: April 10, 2024*
 
 ## Acceptance
 
@@ -221,34 +221,34 @@ legal claim.
 
 ## Definitions
 
-The _licensor_ is the entity offering these terms, and the _software_ is 
+The **licensor** is the entity offering these terms, and the **software** is 
 the software the licensor makes available under these terms, 
 including any portion of it and in any form including but not limited to source 
 code or compiled executable.
 
-To _modify_ a work means to copy from or adapt all or part of the work in a 
+To **modify** a work means to copy from or adapt all or part of the work in a 
 fashion requiring copyright permission other than making an exact copy. 
 The resulting work is called a modified version of the earlier work.
 
-_you_ refers to the individual or entity agreeing to these terms.
+**you** refers to the individual or entity agreeing to these terms.
 
-_your company_ is any legal entity, sole proprietorship, or other kind of 
+**your company** is any legal entity, sole proprietorship, or other kind of 
 organization that you work for, plus all organizations that have control 
 over, are under the control of, or are under common control with that 
 organization.
 
-_control_ means ownership of substantially all the assets of an entity, 
+**control** means ownership of substantially all the assets of an entity, 
 or the power to direct its management and policies by vote, contract, 
 or otherwise. Control can be direct or indirect.
 
-_your licenses_ are all the licenses granted to you for the software 
+**your licenses** are all the licenses granted to you for the software 
 under these terms.
 
-_use_ means anything you do with the software requiring one of your licenses.
+**use** means anything you do with the software requiring one of your licenses.
 
-_trademark_ means trademarks, service marks, and similar rights.
+**trademark** means trademarks, service marks, and similar rights.
 
-_commercial_ use means using the software in any manner that primarily intends 
+**commercial use** means using the software in any manner that primarily intends 
 to generate revenue. This includes, but is not limited to, using the software 
 in any business environment, using the software to create or deliver commercial 
 products or services, or as part of a for-profit activity. Commercial use 
@@ -256,7 +256,7 @@ also encompasses the use of the software by any organization, including
 for-profit, non-profit, or educational institutions, when used to perform 
 their operational functions.
 
-_personal_ use means using the software for individual purposes that are not 
+**personal use** means using the software for individual purposes that are not 
 intended to generate revenue. This includes, but is not limited to, use of the 
 software for learning, personal projects, or as part of non-commercial 
 activities at home. Personal use is applicable only when the software is used 
