@@ -279,7 +279,7 @@ and non-educational setting. Any use of the software that does not clearly fall
 under the personal use definition as provided herein is deemed to be 
 commercial use.
 
-**private agreement** refers to a separate contractual agreement between you 
+"**private agreement**" refers to a separate contractual agreement between you 
 and the licensor that specifies additional terms, conditions, and obligations 
 relating to the use, sublicensing, pricing, payment, distribution, and other 
 aspects of the software not fully detailed within this license. This agreement 
