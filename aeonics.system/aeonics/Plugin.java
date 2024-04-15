@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.jar.Manifest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -289,13 +290,93 @@ public abstract class Plugin implements Documented
 				plugins.put(md.name(), new PluginReference(jarFile, md, URI.create("plugin://" + md.name())));
 			}
 			
+			/**
+			 * A JAR file that does not have a {@code module-info.class} in its
+		     * top-level directory defines an <em>automatic module</em>, as follows:
+		     * <ul>
+		     *
+		     *     <li><p> If the JAR file has the attribute "{@code Automatic-Module-Name}"
+		     *     in its main manifest then its value is the {@linkplain
+		     *     ModuleDescriptor#name() module name}. The module name is otherwise
+		     *     derived from the name of the JAR file. </p></li>
+		     *
+		     *     <li><p> The {@link ModuleDescriptor#version() version}, and the
+		     *     module name when the attribute "{@code Automatic-Module-Name}" is not
+		     *     present, are derived from the file name of the JAR file as follows: </p>
+		     *
+		     *     <ul>
+		     *
+		     *         <li><p> The "{@code .jar}" suffix is removed. </p></li>
+		     *
+		     *         <li><p> If the name matches the regular expression {@code
+		     *         "-(\\d+(\\.|$))"} then the module name will be derived from the
+		     *         subsequence preceding the hyphen of the first occurrence. The
+		     *         subsequence after the hyphen is parsed as a {@link
+		     *         ModuleDescriptor.Version Version} and ignored if it cannot be
+		     *         parsed as a {@code Version}. </p></li>
+		     *
+		     *         <li><p> All non-alphanumeric characters ({@code [^A-Za-z0-9]})
+		     *         in the module name are replaced with a dot ({@code "."}), all
+		     *         repeating dots are replaced with one dot, and all leading and
+		     *         trailing dots are removed. </p></li>
+		     *
+		     *         <li><p> As an example, a JAR file named "{@code foo-bar.jar}" will
+		     *         derive a module name "{@code foo.bar}" and no version. A JAR file
+		     *         named "{@code foo-bar-1.2.3-SNAPSHOT.jar}" will derive a module
+		     *         name "{@code foo.bar}" and "{@code 1.2.3-SNAPSHOT}" as the version.
+		     *         </p></li>
+		     *
+		     *     </ul></li>
+		     *
+		     *     <li><p> The set of packages in the module is derived from the
+		     *     non-directory entries in the JAR file that have names ending in
+		     *     "{@code .class}". A candidate package name is derived from the name
+		     *     using the characters up to, but not including, the last forward slash.
+		     *     All remaining forward slashes are replaced with dot ({@code "."}). If
+		     *     the resulting string is a legal package name then it is assumed to be
+		     *     a package name. For example, if the JAR file contains the entry
+		     *     "{@code p/q/Foo.class}" then the package name derived is
+		     *     "{@code p.q}".</p></li>
+		     *
+		     *     <li><p> The contents of entries starting with {@code
+		     *     META-INF/services/} are assumed to be service configuration files
+		     *     (see {@link java.util.ServiceLoader}). If the name of a file
+		     *     (that follows {@code META-INF/services/}) is a legal class name
+		     *     then it is assumed to be the fully-qualified class name of a service
+		     *     type. The entries in the file are assumed to be the fully-qualified
+		     *     class names of provider classes. </p></li>
+		     *
+		     *     <li><p> If the JAR file has a {@code Main-Class} attribute in its
+		     *     main manifest, its value is a legal class name, and its package is
+		     *     in the set of packages derived for the module, then the value is the
+		     *     module {@linkplain ModuleDescriptor#mainClass() main class}. </p></li>
+		     *
+		     * </ul>
+			 * @see ModuleFinder#of(Path...)
+			 * @param file the jar file name
+			 * @return the automatic module name
+			 */
 			private String automaticModuleName(String file)
 			{
+				try 
+				{
+					return new JarFile(file).getManifest().getMainAttributes().getValue("Automatic-Module-Name");
+				}
+				catch(Exception e)
+				{
+					Manager.of(Logger.class).finest(Plugin.class, "No Automatic-Module-Name specified in {}", file);
+				}
+				
 				String f = Paths.get(file).getFileName().toString();
 				String name = f.substring(0, f.lastIndexOf("."));
 				Matcher m = Pattern.compile("-(\\d+(\\.|$))").matcher(name);
 				if( m.find() )
 					name = name.substring(0, m.start());
+				name = Pattern.compile("[^A-Za-z0-9]").matcher(name).replaceAll(".");
+				name = Pattern.compile("(\\.)(\\1)+").matcher(name).replaceAll(".");
+				name = Pattern.compile("^\\.").matcher(name).replaceAll("");
+				name = Pattern.compile("\\.$").matcher(name).replaceAll("");
+				
 				return name;
 			}
 			
