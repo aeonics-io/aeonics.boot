@@ -292,4 +292,597 @@ public class StringUtils
 		
 		return input.substring(start, end);
 	}
+	
+	/**
+	 * Remove characters from the end of the input string
+	 * @param s the input string
+	 * @param i the number of chars remove (positive or negative yields the same result)
+	 * @return the truncated string
+	 */
+	public static String truncate(String s, int i)
+	{
+		if( s == null ) return null;
+		if( i >= 0 ) return s.substring(i >= s.length() ? s.length() - 1 : i);
+		else
+		{
+			i = s.length() + i;
+			return s.substring(0, i < 0 ? 0 : i);
+		}
+	}
+	
+	/**
+	 * Checks if the input string contains any of the provided characters
+	 * @param s the input string
+	 * @param characters list of characters
+	 * @return true if the string contains any of the specified characters
+	 */
+	public static boolean contains(String s, CharSequence characters)
+	{
+		if( characters == null || characters.length() == 0 ) return false;
+		
+		for( int i = 0; i < characters.length(); i++ )
+		{
+			if( s.indexOf(characters.charAt(i)) > 0 )
+				return true;
+		}
+		return false;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of the provided characters
+	 * @param s the input string
+	 * @param characters list of characters
+	 * @return true if the string is composed only of the specified characters
+	 */
+	public static boolean isComposedOf(String s, String characters)
+	{
+		if( characters == null || characters.length() == 0 ) return false;
+		
+		int ca = 0;
+		int cb = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			ca = s.codePointAt(i);
+			boolean found = false;
+			for( int j = 0; j < characters.length(); j++ )
+			{
+				cb = characters.codePointAt(j);
+				if( ca == cb )
+				{
+					found = true;
+					break;
+				}
+			}
+			if( !found ) return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of digits (0-9)
+	 * @param s the input string
+	 * @return true if the string only contains digits
+	 */
+	public static boolean isDigit(String s) { return isDigit(s, false); }
+	
+	/**
+	 * Checks if the input string is composed only of digits (0-9)
+	 * @param s the input string
+	 * @param allowSpace if true, spaces are allowed too
+	 * @return true if the string only contains digits
+	 */
+	public static boolean isDigit(String s, boolean allowSpace)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > '9' )
+			{
+				if( !(allowSpace && cp == ' ') )
+					return false;
+			}
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of digits (0-9) eventually preceded by the minus sign
+	 * @param s the input string
+	 * @return true if the string only contains digits eventually preceded by the minus sign
+	 */
+	public static boolean isInteger(String s)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		int i = 0;
+		if( s.codePointAt(0) == '-' ) i++;
+		for( ; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > '9' )
+				return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of digits (0-9) eventually preceded by the minus sign and may contain one decimal point separator
+	 * @param s the input string
+	 * @return true if the string only contains digits eventually preceded by the minus sign and may contain one decimal point separator
+	 */
+	public static boolean isFloatingPoint(String s)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		boolean point = false;
+		int cp = 0;
+		int i = 0;
+		if( s.codePointAt(0) == '-' ) i++;
+		for( ; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp == '.' )
+			{
+				if( point ) return false;
+				point = true;
+			}
+			else if( cp < '0' || cp > '9' )
+				return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of lower case characters (a-z)
+	 * @param s the input string
+	 * @return true if the string only contains lower case characters
+	 */
+	public static boolean isLower(String s) { return isLower(s, false); }
+	
+	/**
+	 * Checks if the input string is composed only of lower case characters (a-z)
+	 * @param s the input string
+	 * @param allowSpace if true, spaces are allowed too
+	 * @return true if the string only contains lower case characters
+	 */
+	public static boolean isLower(String s, boolean allowSpace)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < 'a' || cp > 'z' )
+			{
+				if( !(allowSpace && cp == ' ') )
+					return false;
+			}
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of upper case characters (A-Z)
+	 * @param s the input string
+	 * @return true if the string only contains upper case characters
+	 */
+	public static boolean isUpper(String s) { return isUpper(s, false); }
+	
+	/**
+	 * Checks if the input string is composed only of upper case characters (A-Z)
+	 * @param s the input string
+	 * @param allowSpace if true, spaces are allowed too
+	 * @return true if the string only contains upper case characters
+	 */
+	public static boolean isUpper(String s, boolean allowSpace)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < 'A' || cp > 'Z' )
+			{
+				if( !(allowSpace && cp == ' ') )
+					return false;
+			}
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of alphabetic characters (a-z A-Z)
+	 * @param s the input string
+	 * @return true if the string only contains alphanumeric characters
+	 */
+	public static boolean isAlpha(String s) { return isAlpha(s, false); }
+	
+	/**
+	 * Checks if the input string is composed only of alphabetic characters (a-z A-Z)
+	 * @param s the input string
+	 * @param allowSpace if true, spaces are allowed too
+	 * @return true if the string only contains alphanumeric characters
+	 */
+	public static boolean isAlpha(String s, boolean allowSpace)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < 'A' || cp > 'z' )
+			{
+				if( !(allowSpace && cp == ' ') )
+					return false;
+			}
+			if( cp > 'Z' && cp < 'a' ) return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of alphanumeric characters (a-z A-Z 0-9)
+	 * @param s the input string
+	 * @return true if the string only contains alphanumeric characters
+	 */
+	public static boolean isAlphaNum(String s) { return isAlphaNum(s, false); }
+	
+	/**
+	 * Checks if the input string is composed only of alphanumeric characters (a-z A-Z 0-9)
+	 * @param s the input string
+	 * @param allowSpace if true, spaces are allowed too
+	 * @return true if the string only contains alphanumeric characters
+	 */
+	public static boolean isAlphaNum(String s, boolean allowSpace)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > 'z' )
+			{
+				if( !(allowSpace && cp == ' ') )
+					return false;
+			}
+			if( cp > '9' && cp < 'A' ) return false;
+			if( cp > 'Z' && cp < 'a' ) return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of lower case hexadecimal characters (a-f 0-9)
+	 * @param s the input string
+	 * @return true if the string only contains lower case hexadecimal characters
+	 */
+	public static boolean isHexaLower(String s) { return isHexaLower(s, 0); }
+	
+	/**
+	 * Checks if the input string is composed only of lower case hexadecimal characters (a-f 0-9)
+	 * @param s the input string
+	 * @param maxLength the maximum length (<= 0 for unspecified)
+	 * @return true if the string only contains lower case hexadecimal characters
+	 */
+	public static boolean isHexaLower(String s, int maxLength)
+	{
+		if( s == null || s.length() == 0 || (maxLength > 0 && s.length() > maxLength)) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > 'f' ) return false;
+			if( cp > '9' && cp < 'a' ) return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of upper case hexadecimal characters (A-F 0-9)
+	 * @param s the input string
+	 * @return true if the string only contains upper case hexadecimal characters
+	 */
+	public static boolean isHexaUpper(String s) { return isHexaUpper(s, 0); }
+	
+	/**
+	 * Checks if the input string is composed only of upper case hexadecimal characters (A-F 0-9)
+	 * @param s the input string
+	 * @param maxLength the maximum length (<= 0 for unspecified)
+	 * @return true if the string only contains upper case hexadecimal characters
+	 */
+	public static boolean isHexaUpper(String s, int maxLength)
+	{
+		if( s == null || s.length() == 0 || (maxLength > 0 && s.length() > maxLength)) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > 'F' ) return false;
+			if( cp > '9' && cp < 'A' ) return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is composed only of hexadecimal characters (a-f A-F 0-9)
+	 * @param s the input string
+	 * @return true if the string only contains hexadecimal characters
+	 */
+	public static boolean isHexa(String s) { return isHexa(s, 0); }
+	
+	/**
+	 * Checks if the input string is composed only of hexadecimal characters (a-f A-F 0-9)
+	 * @param s the input string
+	 * @param maxLength the maximum length (<= 0 for unspecified)
+	 * @return true if the string only contains hexadecimal characters
+	 */
+	public static boolean isHexa(String s, int maxLength)
+	{
+		if( s == null || s.length() == 0 || (maxLength > 0 && s.length() > maxLength) ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > 'f' ) return false;
+			if( cp > '9' && cp < 'A' ) return false;
+			if( cp > 'F' && cp < 'a' ) return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string is null, "" or case invariant "null"
+	 * @param s the input string
+	 * @return true if the string is null, "" or case invariant "null"
+	 */
+	public static boolean isNull(String s)
+	{
+		if( s == null || s.length() == 0 ) return true;
+		return "null".equalsIgnoreCase(s);
+	}
+	
+	/**
+	 * Checks if the input string is a boolean (case invariant true/false 1/0)
+	 * @param s the input string
+	 * @return true if the string is a boolean
+	 */
+	public static boolean isBoolean(String s) { return isBoolean(s, false); }
+	
+	/**
+	 * Checks if the input string is a boolean (case invariant true/false 1/0)
+	 * @param s the input string
+	 * @param allowYesNo allow case invariant yes/no too
+	 * @return true if the string is a boolean
+	 */
+	public static boolean isBoolean(String s, boolean allowYesNo)
+	{
+		if( s == null || s.length() == 0 || s.length() > 5 ) return false;
+		if( allowYesNo && ("yes".equalsIgnoreCase(s) || "no".equalsIgnoreCase(s)) ) return true;
+		return "1".equals(s) || "0".equals(s) || "true".equalsIgnoreCase(s) || "false".equalsIgnoreCase(s);
+	}
+	
+	/**
+	 * Checks if the input string is a boolean true (case invariant "true" or 1)
+	 * @param s the input string
+	 * @return true if the string is a boolean true
+	 */
+	public static boolean isTrue(String s) { return isTrue(s, false); }
+	
+	/**
+	 * Checks if the input string is a boolean true (case invariant "true" or 1)
+	 * @param s the input string
+	 * @param allowYesNo allow case invariant "yes" too
+	 * @return true if the string is a boolean true
+	 */
+	public static boolean isTrue(String s, boolean allowYesNo)
+	{
+		if( s == null || s.length() == 0 || s.length() > 4 ) return false;
+		if( allowYesNo && "yes".equalsIgnoreCase(s) ) return true;
+		return "1".equals(s) || "true".equalsIgnoreCase(s);
+	}
+	
+	/**
+	 * Checks if the input string is a boolean false (case invariant "false" or 1)
+	 * @param s the input string
+	 * @return true if the string is a boolean false
+	 */
+	public static boolean isFalse(String s) { return isFalse(s, false); }
+	
+	/**
+	 * Checks if the input string is a boolean false (case invariant "false" or 1)
+	 * @param s the input string
+	 * @param allowYesNo allow case invariant "no" too
+	 * @return true if the string is a boolean false
+	 */
+	public static boolean isFalse(String s, boolean allowYesNo)
+	{
+		if( s == null || s.length() == 0 || s.length() > 5 ) return false;
+		if( allowYesNo && "no".equalsIgnoreCase(s) ) return true;
+		return "0".equals(s) || "false".equalsIgnoreCase(s);
+	}
+	
+	/**
+	 * Checks if the input string contains only base64 valid characters.
+	 * It does not imply that the input is valid Base64.
+	 * @param s the input string
+	 * @return true if the string contains only base64 valid characters
+	 */
+	public static boolean isBase64(String s)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		for( int i = 0; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			switch(cp)
+			{
+				case '\r': case '\n': case '\t': case ' ': case '+': case '/': case '=': case '-': case '_': break;
+				default:
+					if( cp < '0' || cp > 'z' ) return false;
+					if( cp > '9' && cp < 'A' ) return false;
+					if( cp > 'Z' && cp < 'a' ) return false;
+			}
+		}
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string seems to be an email address.
+	 * It does not imply that the input is a valid email address.
+	 * @param s the input string
+	 * @return true if the string seems to be an email address
+	 */
+	public static boolean isEmailSimple(String s)
+	{
+		if( s == null || s.length() == 0 || s.length() > 255 ) return false;
+		int at = s.indexOf('@');
+		if( at < 1 || at > (s.length()-3) || at != s.lastIndexOf('@') ) return false;
+		
+		int i = 0;
+		int cp = 0;
+		
+		for( ; i < at; i++ )
+		{
+			cp = s.codePointAt(i);
+			switch(cp)
+			{
+				case '-': case ':': case '+': case '.': case '_': break;
+				default:
+					if( cp < '0' || cp > 'z' ) return false;
+					if( cp > '9' && cp < 'A' ) return false;
+					if( cp > 'Z' && cp < 'a' ) return false;
+			}
+		}
+		
+		for( i++; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp == '.' || cp == '-' || cp == '_' ) break;
+			if( cp < '0' || cp > 'z' ) return false;
+			if( cp > '9' && cp < 'A' ) return false;
+			if( cp > 'Z' && cp < 'a' ) return false;
+		}
+		
+		if( s.length() - i < 2 ) return false; // no dot or last char is dot 
+		
+		for( i++; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '0' || cp > 'z' )
+				if( cp != '.' && cp != '-' )
+					return false;
+			if( cp > '9' && cp < 'A' ) return false;
+			if( cp > 'Z' && cp < 'a' && cp != '_' ) return false;
+		}
+		
+		return true;
+	}
+	
+	/**
+	 * Checks if the input string seems to be a URL.
+	 * It does not imply that the input is a valid URL.
+	 * @param s the input string
+	 * @return true if the string seems to be a URL
+	 */
+	public static boolean isUrlSimple(String s)
+	{
+		if( s == null || s.length() < 10 || s.length() > 500 ) return false;
+		if( !s.startsWith("http") ) return false;
+		
+		int i = 4;
+		if( s.charAt(i) == 's' ) i++;
+		if( s.charAt(i++) != ':' ) return false;
+		if( s.charAt(i++) != '/' ) return false;
+		if( s.charAt(i++) != '/' ) return false;
+		if( s.charAt(i++) == '/' ) return false;
+		
+		return isComposedOf(s, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.~()'!*:@,;/%?#&=+");
+	}
+	
+	/**
+	 * Checks if the input string seems to be a routing path
+	 * @param s the input string
+	 * @return true if the string seems to be a routing path
+	 */
+	public static boolean isPath(String s) { return isPath(s, false); }
+	
+	/**
+	 * Checks if the input string seems to be a wildcard routing path
+	 * @param s the input string
+	 * @return true if the string seems to be a wildcard routing path
+	 */
+	public static boolean isWildcardPath(String s) { return isPath(s, true); }
+	
+	/**
+	 * Checks if the input string seems to be a routing path
+	 * @param s the input string
+	 * @param allowWildcard allow wildcard characters too
+	 * @return true if the string seems to be a routing path
+	 */
+	public static boolean isPath(String s, boolean allowWildcard)
+	{
+		if( s == null || s.length() == 0 ) return false;
+		
+		int cp = 0;
+		int i = 0;
+		if( allowWildcard && s.codePointAt(0) == '!' ) i = 1;
+		for( ; i < s.length(); i++ )
+		{
+			cp = s.codePointAt(i);
+			if( cp < '.' || cp > 'z' )
+			{
+				if( cp != '-' && cp != ' ' && !(allowWildcard && (cp == '+' || cp == '*' || cp == '#')) )
+					return false;
+			}
+			else if( cp > '9' && cp < 'A' )
+			{
+				if( cp != ':' )
+					return false;
+			}
+			else if( cp > 'Z' && cp < 'a' )
+			{
+				if( cp != '_' )
+					return false;
+			}
+		}
+		return true;
+	}
+	
+	/**
+	 * Simple ASCII case-invariant equality.
+	 * Only characters from A to Z are compared in case-insensitive manner.
+	 * @param a the first input string
+	 * @param b the second input string
+	 * @return true if both string and are equal in the ASCII range.
+	 */
+	public static boolean equalsIgnoreCase(String a, String b)
+	{
+		if( a == null || b == null || a.length() != b.length() ) return false;
+		
+		for( int i = 0; i < a.length(); i++ )
+		{
+			int ca = a.codePointAt(i);
+			int cb = b.codePointAt(i);
+			
+			if( ca == cb || 
+				(ca >= 'a' && ca <= 'z' && ca == (cb+32)) || // convert bb to lower
+				(ca >= 'A' && ca <= 'Z' && ca == (cb-32)) // convert bb to upper
+				)
+				continue;
+			return false;
+		}
+		return true;
+	}
 }

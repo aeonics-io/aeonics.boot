@@ -63,6 +63,13 @@ public class Template<T extends Entity> implements Documented
 	 * @return this
 	 */
 	public <U extends Template<T>> U add(Parameter parameter) { parameters.put(parameter.name(), parameter); return (U) this; }
+	/**
+	 * Removes a parameter that the target entity expects.
+	 * @param <U> the template type
+	 * @param parameter the parameter name
+	 * @return this
+	 */
+	public <U extends Template<T>> U removeParameter(String parameter) { parameters.remove(parameter); return (U) this; }
 	
 	/**
 	 * This method is an alias of {@link Config#declare(String, Parameter)}, it allows to
@@ -89,6 +96,13 @@ public class Template<T extends Entity> implements Documented
 	 * @return this
 	 */
 	public <U extends Template<T>> U add(Relationship relationship) { relationships.put(relationship.name(), relationship); return (U) this; }
+	/**
+	 * Removes a relationship for the target entity
+	 * @param <U> the template type
+	 * @param relationship the relationship name
+	 * @return this
+	 */
+	public <U extends Template<T>> U removeRelationship(String relationship) { relationships.remove(relationship); return (U) this; }
 	
 	/**
 	 * The target entity implementation
@@ -235,6 +249,23 @@ public class Template<T extends Entity> implements Documented
 	public <U extends Template<T>> U description(String value) { description = value; return (U) this; }
 	
 	/**
+	 * Whether or not parameter validation is enforced
+	 */
+	private boolean enforceParameterValidation = true;
+	/**
+	 * Returns whether or not parameter validation is enforced
+	 * @return whether or not parameter validation is enforced
+	 */
+	public boolean enforceParameterValidation() { return enforceParameterValidation; }
+	/**
+	 * Sets whether or not parameter validation is enforced
+	 * @param <U> the template type
+	 * @param value whether or not parameter validation is enforced
+	 * @return this
+	 */
+	public <U extends Template<T>> U enforceParameterValidation(boolean value) { enforceParameterValidation = value; return (U) this; }
+	
+	/**
 	 * The optional custom initializer
 	 */
 	private BiConsumer<Data, T> builder = null;
@@ -294,7 +325,7 @@ public class Template<T extends Entity> implements Documented
 		for( Parameter p : parameters.values() )
 		{
 			Data value = data.get(p.name());
-			if( !p.validate(value) )
+			if( enforceParameterValidation() && !p.validate(value) )
 				throw new RuntimeException("Invalid value for parameter " + p.name());
 			
 			instance.parameters().put(p.name(), Tuple.of(value, p));
@@ -314,7 +345,7 @@ public class Template<T extends Entity> implements Documented
 				for( Parameter p : r.parameters().values() )
 				{
 					Data value = link.get(p.name());
-					if( !p.validate(value) )
+					if( enforceParameterValidation() && !p.validate(value) )
 						throw new RuntimeException("Invalid value for parameter " + p.name() + " of relationship " + r.name());
 				}
 				list.add(link);
@@ -372,7 +403,7 @@ public class Template<T extends Entity> implements Documented
 			if( !data.containsKey(p.name()) ) continue;
 			
 			Data value = data.get(p.name());
-			if( !p.validate(value) )
+			if( enforceParameterValidation() && !p.validate(value) )
 				throw new RuntimeException("Invalid value for parameter " + p.name());
 			
 			Tuple<Data, Parameter> t = instance.parameters().get(p.name());
@@ -395,7 +426,7 @@ public class Template<T extends Entity> implements Documented
 				for( Parameter p : r.parameters().values() )
 				{
 					Data value = link.get(p.name());
-					if( !p.validate(value) )
+					if( enforceParameterValidation() && !p.validate(value) )
 						throw new RuntimeException("Invalid value for parameter " + p.name() + " of relationship " + r.name());
 				}
 				list.add(link);

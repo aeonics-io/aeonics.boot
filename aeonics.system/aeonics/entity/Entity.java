@@ -349,7 +349,9 @@ public class Entity implements Exportable
 			.put("__id", id())
 			.put("__internal", internal())
 			.put("__category", category())
-			.put("__type", type());
+			.put("__type", type())
+			.put("__class", getClass().getName())
+			.put("__plugin", getClass().getModule().getName());
 		
 		for( Tuple<Data, Parameter> t : parameters.values() )
 			d.put(t.b.name(), t.a);

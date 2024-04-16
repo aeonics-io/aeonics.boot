@@ -1,5 +1,6 @@
 package aeonics.entity.security;
 
+import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.manager.Security;
 import aeonics.template.Item;
@@ -35,7 +36,9 @@ public class Group implements Item<Group.Type>
 			.description("A group represents a set of users that share common attributes and/or roles. It is useful if you have predefined security policies and you do not want to defined them on a per-user level.")
 			.add(new Parameter("attributes")
 				.summary("Attributes")
-				.description("Additional group attributes that all users of this group shall inherit."))
+				.description("Additional group attributes that all users of this group shall inherit.")
+				.defaultValue(Data.map())
+				.validator((data) -> data.isMap()))
 			.add(new Relationship("roles")
 				.category(Role.class)
 				.summary("Roles")

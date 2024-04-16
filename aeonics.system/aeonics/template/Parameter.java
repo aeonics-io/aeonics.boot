@@ -2,6 +2,7 @@ package aeonics.template;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -98,20 +99,54 @@ public class Parameter implements Documented
 	public <P extends Parameter> P bindable(boolean value) { bindable = value; return (P)this; }
 	
 	/**
-	 * Validates the provided value against the restrictions of this parameter
+	 * Validates the provided value against the {@link #validator()} of this parameter
 	 * @param value the value to validate
 	 * @return true if the value is valid for this parameter, false otherwise
 	 */
 	public boolean validate(Data value)
 	{
-		// TODO : add conditions to validate the value
-		return true;
+		if( value == null || value.isNull() ) value = defaultValue();
+		if( value == null ) value = Data.empty();
+		
+		Predicate<Data> v = validator();
+		if( v != null ) return v.test(value);
+		else return true;
 	}
+	
+	/**
+	 * The parameter validator
+	 */
+	private Predicate<Data> validator = (Data value) ->
+	{
+		String s = value.asString();
+		if( s.length() == 0 && defaultValue() != null ) s = defaultValue().asString(); 
+		if( s.length() == 0 && !optional() ) return false;
+		if( s.length() < min() || s.length() > max() ) return false;
+		if( rule() != null ) return rule().test(s);
+		return true;
+	};
+	
+	/**
+	 * Returns the validator for this parameter.
+	 * <p>The default validator is checking the {@link Data#toString()} representation with
+	 * regard to the {@link #defaultValue()}, {@link #optional()}, {@link #min()}, {@link #max()} and {@link #rule()}.</p>
+	 * <p>If you need a custom validation, then you should set one using {@link #validator(Predicate)}.</p> 
+	 * @return the validator for this parameter
+	 */
+	public Predicate<Data> validator() { return validator; }
+	
+	/**
+	 * Sets the validator for this parameter.
+	 * @param <P> this parameter type
+	 * @param value the validator for this parameter
+	 * @return this
+	 */
+	public <P extends Parameter> P validator(Predicate<Data> value) { this.validator = value; return (P)this; }
 	
 	/**
 	 * The default value
 	 */
-	private Data defaultValue = Data.empty();
+	private Data defaultValue = null;
 	/**
 	 * Returns the default value of this parameter
 	 * @return the default value of this parameter
@@ -140,8 +175,13 @@ public class Parameter implements Documented
 	@Internal
 	public Data resolve(Data value, Data context)
 	{
-		if( value == null || value.isEmpty() ) value = defaultValue();
-		if( value == null || value.isEmpty() || !bindable() || !value.isString() ) return value;
+		if( value == null || value.isEmpty() )
+		{
+			Data v = defaultValue(); 
+			if( v == null ) return Data.empty();
+			else value = v;
+		}
+		if( value.isEmpty() || !bindable() || !value.isString() ) return value;
 		
 		StringBuilder sb = new StringBuilder();
 		Matcher matcher = bindingPattern.matcher(value.asString());
@@ -185,10 +225,169 @@ public class Parameter implements Documented
 		return Data.of(sb.toString());
 	}
 	
+	/**
+	 * Whether or not this parameter allows empty values
+	 */
+	private boolean optional = false;
+	/**
+	 * Returns whether or not this parameter allows empty values
+	 * @return true if this parameter allows empty values
+	 */
+	public boolean optional() { return optional; }
+	/**
+	 * Sets whether or not this parameter allows empty values
+	 * @param value whether or not this parameter allows empty values
+	 * @return this
+	 */
+	public Parameter optional(boolean value) { this.optional = value; return this; }
+	
+	/**
+	 * Minimum length of this parameter
+	 */
+	private int min = 0;
+	/**
+	 * Returns the minimum length of this parameter
+	 * @return the minimum length of this parameter
+	 */
+	public int min() { return min; }
+	/**
+	 * Sets the minimum length of this parameter
+	 * @param value the minimum length of this parameter
+	 * @return this
+	 */
+	public Parameter min(int value) { this.min = value; return this; }
+	
+	/**
+	 * Maximum length if this parameter
+	 */
+	private int max = Integer.MAX_VALUE;
+	/**
+	 * Returns the maximum length of this parameter
+	 * @return the maximum length of this parameter
+	 */
+	public int max() { return max; }
+	/**
+	 * Sets the maximum length of this parameter
+	 * @param value the maximum length of this parameter
+	 * @return this
+	 */
+	public Parameter max(int value) { this.max = value; return this; }
+
+	/**
+	 * Specific validation rule
+	 */
+	private Predicate<String> rule = null;
+	/**
+	 * Returns the validation rule for this parameter
+	 * @return the validation rule for this parameter
+	 */
+	public Predicate<String> rule() { return rule; }
+	/**
+	 * Sets the validation rule for this parameter
+	 * @param value the validation rule for this parameter
+	 * @return this
+	 */
+	public Parameter rule(Predicate<String> value) { this.rule = value; return this; }
+	/**
+	 * Sets the validation rule for this parameter as the specified character list 
+	 * @param value the list of allowed characters
+	 * @return this
+	 */
+	public Parameter rule(String value) { this.rule = (String input) -> { return StringUtils.isComposedOf(input, value); }; return this; }
+	
 	public Data export()
 	{
 		return Documented.super.export()
 			.put("bindable", bindable())
-			.put("defaultValue", defaultValue());
+			.put("defaultValue", defaultValue())
+			.put("optional", optional())
+			.put("min", min())
+			.put("max", max())
+			.put("rule", rule != null);
 	}
+	
+	/**
+	 * Rule for upper case A-Z
+	 */
+	public static final Predicate<String> UPPER = (String value) -> { return StringUtils.isUpper(value); };
+	
+	/**
+	 * Rule for lower case a-z
+	 */
+	public static final Predicate<String> LOWER = (String value) -> { return StringUtils.isLower(value); };
+	
+	/**
+	 * Rule for digits 0-9
+	 */
+	public static final Predicate<String> DIGIT = (String value) -> { return StringUtils.isDigit(value); };
+	
+	/**
+	 * Rule for letters a-z A-Z
+	 */
+	public static final Predicate<String> ALPHA = (String value) -> { return StringUtils.isAlpha(value); };
+	
+	/**
+	 * Rule for letters and digits a-z A-Z 0-9
+	 */
+	public static final Predicate<String> ALPHANUM = (String value) -> { return StringUtils.isAlphaNum(value); };
+	
+	/**
+	 * Rule for letters, digits and space a-z A-Z 0-9
+	 */
+	public static final Predicate<String> ALPHANUMSPACE = (String value) -> { return StringUtils.isAlphaNum(value, true); };
+	
+	/**
+	 * Rule for boolean
+	 */
+	public static final Predicate<String> BOOLEAN = (String value) -> { return StringUtils.isBoolean(value); };
+	
+	/**
+	 * Rule for base64
+	 */
+	public static final Predicate<String> BASE64 = (String value) -> { return StringUtils.isBase64(value); };
+	
+	/**
+	 * Rule for hexa
+	 */
+	public static final Predicate<String> HEXA = (String value) -> { return StringUtils.isHexa(value); };
+	
+	/**
+	 * Rule for integer
+	 */
+	public static final Predicate<String> INTEGER = (String value) -> { return StringUtils.isInteger(value); };
+	
+	/**
+	 * Rule for floating point number
+	 */
+	public static final Predicate<String> FLOAT = (String value) -> { return StringUtils.isFloatingPoint(value); };
+	
+	/**
+	 * Rule for routing path
+	 */
+	public static final Predicate<String> PATH = (String value) -> { return StringUtils.isPath(value); };
+	
+	/**
+	 * Rule for routing path with wildcards
+	 */
+	public static final Predicate<String> WILDCARD_PATH = (String value) -> { return StringUtils.isWildcardPath(value); };
+	
+	/**
+	 * Rule for entity id
+	 */
+	public static final Predicate<String> ID = (String value) -> { return value != null && value.length() == 25 && value.charAt(8) == '-' && StringUtils.isHexa(value.substring(0, 8)) && StringUtils.isHexa(value.substring(9)); };
+	
+	/**
+	 * Rule for email address
+	 */
+	public static final Predicate<String> EMAIL = (String value) -> { return StringUtils.isEmailSimple(value); };
+	
+	/**
+	 * Rule for file name
+	 */
+	public static final Predicate<String> FILENAME = (String value) -> { return StringUtils.isComposedOf(value, "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789_."); };
+	
+	/**
+	 * Rule for URL
+	 */
+	public static final Predicate<String> URL = (String value) -> { return StringUtils.isUrlSimple(value); };
 }

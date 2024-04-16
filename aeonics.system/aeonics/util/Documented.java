@@ -34,6 +34,8 @@ public interface Documented extends Exportable
 		return Data.map()
 			.put("name", name())
 			.put("summary", summary())
-			.put("description", description());
+			.put("description", description())
+			.put("__class", getClass().getName())
+			.put("__plugin", getClass().getModule().getName());
 	}
 }
