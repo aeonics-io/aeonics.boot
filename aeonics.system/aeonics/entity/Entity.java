@@ -44,7 +44,7 @@ public class Entity implements Exportable
 			).findFirst()
 		);
 		if( valid.isEmpty() )
-			throw new IllegalCallerException();
+			throw new IllegalCallerException("An entity can only be constructed from a template.");
 	}
 	
 	/**

@@ -249,6 +249,16 @@ public class Template<T extends Entity> implements Documented
 	/**
 	 * Creates a new entity instance and sets the basic properties and relationships.
 	 * If a custom builder is set, it is then called.
+	 * @return an instance of the target entity
+	 * @throws RuntimeException if an error happens during initialization
+	 * @hidden
+	 */
+	@Internal
+	public T build() { return build(null); }
+	
+	/**
+	 * Creates a new entity instance and sets the basic properties and relationships.
+	 * If a custom builder is set, it is then called.
 	 * @param data the user input data
 	 * @return an instance of the target entity
 	 * @throws RuntimeException if an error happens during initialization

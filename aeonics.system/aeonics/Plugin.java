@@ -31,7 +31,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
-import java.util.jar.Manifest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -358,9 +357,9 @@ public abstract class Plugin implements Documented
 			 */
 			private String automaticModuleName(String file)
 			{
-				try 
+				try( JarFile jf = new JarFile(file) )
 				{
-					return new JarFile(file).getManifest().getMainAttributes().getValue("Automatic-Module-Name");
+					return jf.getManifest().getMainAttributes().getValue("Automatic-Module-Name");
 				}
 				catch(Exception e)
 				{
