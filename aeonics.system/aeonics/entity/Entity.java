@@ -211,6 +211,7 @@ public class Entity implements Exportable
 	public void valueOf(String parameter, Data value)
 	{
 		Tuple<Data, Parameter> t = parameters().get(parameter);
+		if( t == null ) parameters().put(parameter, t = Tuple.of(value, new Parameter(parameter)));
 		if( t.b.validate(value) )
 			t.a = value;
 		else
@@ -354,7 +355,7 @@ public class Entity implements Exportable
 			.put("__plugin", getClass().getModule().getName());
 		
 		for( Tuple<Data, Parameter> t : parameters.values() )
-			d.put(t.b.name(), t.a);
+			d.put(t.b.name(), t.a == null ? t.b.defaultValue() : t.a);
 		for( Tuple<List<Data>, Relationship> t : relationships.values() )
 		{
 			Data l = Data.list();
