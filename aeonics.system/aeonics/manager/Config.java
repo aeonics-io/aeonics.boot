@@ -1,5 +1,6 @@
 package aeonics.manager;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -14,9 +15,65 @@ import aeonics.util.Tuple;
  * The configuration parameters are typically grouped by entity type.
  * Entities have the possibility to {@link #watch(String, String, Consumer)} a specified value and
  * be notified when the value changes.
+ * 
+ * <p>The official parameter name is based on a category linked to a class type and a final friendly name.
+ * The resulting string can be obrained from {@link #implodeName(Class, String)}.
+ * The other way around, the couple of category/name can be retreived using {@link #explodeName(String)}.</p> 
  */
 public abstract class Config extends Manager.Type
 {
+	/**
+	 * Returns the normalized imploded parameter name based on the type and friendly name.
+	 * <p>The normalization process is:</p>
+	 * <pre>type.getName().toLowerCase().replace('_', '.') + ":" + name.toLowerCase().replace('_', '.');</pre>
+	 * @see #explodeName(String)
+	 * @param type the parameter type
+	 * @param name the parameter friendly name
+	 * @return the normalized parameter name
+	 */
+	public static String implodeName(Class<?> type, String name) { return implodeName(StringUtils.toLowerCase(type), name); }
+	
+	/**
+	 * Returns the normalized imploded parameter name based on the type and friendly name.
+	 * <p>The normalization process is:</p>
+	 * <pre>type.toLowerCase().replace('_', '.') + ":" + name.toLowerCase().replace('_', '.');</pre>
+	 * @see #explodeName(String)
+	 * @param type the parameter type
+	 * @param name the parameter friendly name
+	 * @return the normalized parameter name
+	 */
+	public static String implodeName(String type, String name) { return name.toLowerCase(Locale.ROOT).replace('_', '.') + ":" + name.toLowerCase(Locale.ROOT).replace('_', '.'); }
+	
+	/**
+	 * Returns the normalized imploded parameter name based on the normalized exploded name.
+	 * @see #implodeName(Class, String)
+	 * @param type the parameter type
+	 * @param name the parameter friendly name
+	 * @return the normalized parameter name
+	 */
+	public static String implodeName(Tuple<String, String> name) { return name.a + ":" + name.b; }
+	
+	/**
+	 * Returns the normalized exploded parameter name based on the imploded name.
+	 * @see #implodeName(Class, String)
+	 * @param name the imploded parameter name
+	 * @return the normalized parameter name
+	 */
+	public static Tuple<String, String> explodeName(String name)
+	{
+		name = StringUtils.trim(name.toLowerCase(Locale.ROOT).replace('_', '.'), '.', ' ');
+		int delimiter = name.lastIndexOf(':');
+		
+		// there was no ':' so split based on the last '.' instead
+		if( delimiter < 0 ) delimiter = name.lastIndexOf('.');
+		
+		// there was no '.'
+		if( delimiter < 0 )
+			return Tuple.of("system", name);
+		else
+			return Tuple.of(name.substring(0, delimiter), name.substring(delimiter+1));
+	}
+	
 	/**
 	 * Declares a new common configuration parameter for the target entity type
 	 * @param type the entity type (should be or will be converted to lower case).
@@ -75,10 +132,9 @@ public abstract class Config extends Manager.Type
 	{
 		if( key == null || key.isBlank() ) return null;
 		
-		String[] parts = StringUtils.trim(key, '_', '.').split("[_.]", 2);
-		if( parts.length < 2 ) return null;
+		Tuple<String, String> name = explodeName(key);
 		
-		return get(parts[0], parts[1]);
+		return get(name.a, name.b);
 	}
 	
 	/**
@@ -122,10 +178,9 @@ public abstract class Config extends Manager.Type
 	{
 		if( key == null || key.isBlank() ) return false;
 		
-		String[] parts = StringUtils.trim(key, '_', '.').split("[_.]", 2);
-		if( parts.length < 2 ) return false;
+		Tuple<String, String> name = explodeName(key);
 		
-		return contains(parts[0], parts[1]);
+		return contains(name.a, name.b);
 	}
 	
 	/**
@@ -176,10 +231,9 @@ public abstract class Config extends Manager.Type
 	{
 		if( key == null || key.isBlank() ) return null;
 		
-		String[] parts = StringUtils.trim(key, '_', '.').split("[_.]", 2);
-		if( parts.length < 2 ) return null;
+		Tuple<String, String> name = explodeName(key);
 		
-		return set(parts[0], parts[1], value);
+		return set(name.a, name.b, value);
 	}
 	
 	/**
@@ -223,10 +277,9 @@ public abstract class Config extends Manager.Type
 	{
 		if( key == null || key.isBlank() ) return null;
 		
-		String[] parts = StringUtils.trim(key, '_', '.').split("[_.]", 2);
-		if( parts.length < 2 ) return null;
+		Tuple<String, String> name = explodeName(key);
 		
-		return remove(parts[0], parts[1]);
+		return remove(name.a, name.b);
 	}
 	
 	/**
@@ -240,10 +293,9 @@ public abstract class Config extends Manager.Type
 	{
 		if( key == null || key.isBlank() ) return;
 		
-		String[] parts = StringUtils.trim(key, '_', '.').split("[_.]", 2);
-		if( parts.length < 2 ) return;
+		Tuple<String, String> name = explodeName(key);
 		
-		watch(parts[0], parts[1], callback);
+		watch(name.a, name.b, callback);
 	}
 	
 	/**
@@ -302,9 +354,4 @@ public abstract class Config extends Manager.Type
 	{
 		return all(entity.type());
 	}
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Config} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Config.class); }
 }

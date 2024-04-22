@@ -22,7 +22,7 @@ import aeonics.util.StringUtils;
  * <p>Each identity provider may also store private secure data about users if needed. 
  * That data is only accessible to the instance that stored it in the first place.</p>
  */
-public abstract class Provider implements Item<Provider.Type>
+public abstract class Provider extends Item<Provider.Type>
 {
 	/**
 	 * Superclass for all provider entities.
@@ -122,7 +122,7 @@ public abstract class Provider implements Item<Provider.Type>
 	
 	public Template<? extends Provider.Type> template()
 	{
-		return new Template<Provider.Type>(entity(), Provider.class, Provider.class)
+		return super.template()
 			.add(new Parameter("active")
 				.summary("Active")
 				.description("Whether or not this provider is active")
@@ -133,10 +133,16 @@ public abstract class Provider implements Item<Provider.Type>
 				.defaultValue(Data.of(true)))
 			.builder((data, instance) -> 
 			{
-				if( data.containsKey("__key") ) instance.key = data.asString("key");
-				else instance.key = Manager.of(Security.class).randomHash();
+				if( instance instanceof Provider.Type )
+				{
+					if( data.containsKey("__key") ) ((Provider.Type)instance).key = data.asString("__key");
+					else ((Provider.Type)instance).key = Manager.of(Security.class).randomHash();
+				}
+				Registry.add(instance);
 			});
 	}
+	
+	protected Class<? extends Provider> category() { return Provider.class; }
 	
 	// =========================================
 	//
@@ -173,14 +179,12 @@ public abstract class Provider implements Item<Provider.Type>
 			}
 		}
 		
-		public Class<? extends Provider.Type> entity() { return Local.Type.class; }
+		protected Class<? extends Local.Type> defaultEntity() { return Local.Type.class; }
+		protected Supplier<? extends Local.Type> defaultCreator() { return Local.Type::new; }
 		
-		@SuppressWarnings({ "unchecked", "rawtypes" })
 		public Template<? extends Provider.Type> template()
 		{
 			return super.template()
-				.creator((Supplier) Local.Type::new)
-				.type(Local.class)
 				.summary("Local identity provider")
 				.description("This identity provider uses a password authentication scheme. The context data should contain the 'username' and 'password' properties.")
 				;

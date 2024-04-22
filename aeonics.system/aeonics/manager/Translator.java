@@ -3,7 +3,6 @@ package aeonics.manager;
 import java.util.Map;
 
 import aeonics.data.Data;
-import aeonics.util.StringUtils;
 
 /**
  * Manages the translation of text intented for end-users.
@@ -72,9 +71,4 @@ public abstract class Translator extends Manager.Type
 	 * Clears all translations in all languages
 	 */
 	public abstract void clear();
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Translator} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Translator.class); }
 }

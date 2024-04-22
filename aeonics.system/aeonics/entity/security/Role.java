@@ -1,5 +1,7 @@
 package aeonics.entity.security;
 
+import java.util.function.Supplier;
+
 import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.manager.Security;
@@ -14,7 +16,7 @@ import aeonics.util.StringUtils;
  * 
  * <p>There is no further meaning to the role than a label. It is a logical way to segment user access policies further down.</p>
  */
-public class Role implements Item<Role.Type>
+public class Role extends Item<Role.Type>
 {
 	/**
 	 * Superclass for all role entities.
@@ -27,12 +29,13 @@ public class Role implements Item<Role.Type>
 		public final String category() { return StringUtils.toLowerCase(Role.class); }
 	}
 	
-	public Class<? extends Role.Type> entity() { return Role.Type.class; }
+	protected Class<? extends Role.Type> defaultEntity() { return Role.Type.class; }
+	protected Supplier<? extends Role.Type> defaultCreator() { return Role.Type::new; }
+	protected Class<? extends Role> category() { return Role.class; }
 	
 	public Template<? extends Role.Type> template()
 	{
-		return new Template<Role.Type>(entity(), Role.class, Role.class)
-			.creator(Role.Type::new)
+		return super.template()
 			.summary("Role")
 			.description("A role represents a high level set of security policies that apply to individual users or to a group of users.")
 			.add(new Parameter("attributes")

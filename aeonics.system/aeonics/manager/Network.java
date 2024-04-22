@@ -35,7 +35,6 @@ import aeonics.data.Data;
 import aeonics.manager.Executor.Task;
 import aeonics.util.Callback;
 import aeonics.util.Internal;
-import aeonics.util.StringUtils;
 import aeonics.util.Tuple;
 
 /**
@@ -712,9 +711,4 @@ public abstract class Network extends Manager.Type
 	 * This method forces the network manager to refresh its internal state if necessary.
 	 */
 	public abstract void refresh();
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Network} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Network.class); }
 }

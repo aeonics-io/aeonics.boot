@@ -1,5 +1,7 @@
 package aeonics.entity.security;
 
+import java.util.function.Supplier;
+
 import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.manager.Security;
@@ -26,7 +28,7 @@ import aeonics.util.StringUtils;
  * <li>lastname: Doe (custom attribute)</li>
  * </ul>
  */
-public class User implements Item<User.Type>
+public class User extends Item<User.Type>
 {
 	public static final User.Type ANONYMOUS = new User().template().build(Data.map().put("__internal", true).put("__id", "ANONYMOUS").put("name", "ANONYMOUS"));
 	public static final User.Type SYSTEM = new User().template().build(Data.map().put("__internal", true).put("__id", "SYSTEM").put("name", "SYSTEM"));
@@ -48,12 +50,13 @@ public class User implements Item<User.Type>
 		public final String category() { return StringUtils.toLowerCase(User.class); }
 	}
 	
-	public Class<? extends User.Type> entity() { return User.Type.class; }
+	protected Class<? extends User.Type> defaultEntity() { return User.Type.class; }
+	protected Supplier<? extends User.Type> defaultCreator() { return User.Type::new; }
+	protected Class<? extends User> category() { return User.class; }
 	
 	public Template<? extends User.Type> template()
 	{
-		return new Template<User.Type>(entity(), User.class, User.class)
-			.creator(User.Type::new)
+		return super.template()
 			.add(new Parameter("active")
 				.summary("Active")
 				.description("Whether or not this user is active")

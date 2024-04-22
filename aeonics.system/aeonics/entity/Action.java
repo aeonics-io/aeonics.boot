@@ -34,8 +34,8 @@ import aeonics.util.StringUtils;
  *     
  *     .build() // &lt;-- create an instance of the entity and register it in the registry
  *     
- *     // set the rest endpoint logic
- *     .process((message, input, outputs) -> null); // &lt;-- the endpoint logic
+ *     // set the processing function
+ *     .process((message, input, outputs) -> null); // &lt;-- the process logic
  * </pre>
  * 
  * <p>If you need more control over the behavior such as private member variables or multiple
@@ -61,15 +61,14 @@ import aeonics.util.StringUtils;
  *     .build(); // &lt;-- create an instance of the entity and register it in the registry
  * </pre>
  */
-public abstract class Action implements Item<Action.Type>
+public abstract class Action extends Item<Action.Type>
 {
 	/**
 	 * Superclass template for actions
-	 * @param <T> the action type
 	 */
-	public static class Template<T extends Action.Type> extends aeonics.template.Template<T>
+	public static class Template extends aeonics.template.Template<Action.Type>
 	{
-		public Template(Class<? extends T> target, Class<? extends Item<? super T>> type)
+		public Template(Class<? extends Action.Type> target, Class<? extends Action> type)
 		{
 			super(target, type, Action.class);
 			add(new Relationship("actions")
@@ -110,7 +109,7 @@ public abstract class Action implements Item<Action.Type>
 		 * @param channel the channel to add
 		 * @return this
 		 */
-		public Template<T> input(Channel channel)
+		public Action.Template input(Channel channel)
 		{
 			Objects.requireNonNull(channel);
 			for( Channel c : inputs ) if( c.name().equals(channel.name()) ) throw new IllegalArgumentException("Duplicate channel");
@@ -134,7 +133,7 @@ public abstract class Action implements Item<Action.Type>
 		 * @param channel the channel to add
 		 * @return this
 		 */
-		public Template<T> output(Channel channel)
+		public Action.Template output(Channel channel)
 		{
 			Objects.requireNonNull(channel);
 			for( Channel c : outputs ) if( c.name().equals(channel.name()) ) throw new IllegalArgumentException("Duplicate channel");
@@ -162,6 +161,9 @@ public abstract class Action implements Item<Action.Type>
 	@SuppressWarnings("unchecked")
 	public static class Type extends Entity
 	{
+		/**
+		 * Processing function interface
+		 */
 		public static interface Process
 		{
 			/**
@@ -201,7 +203,7 @@ public abstract class Action implements Item<Action.Type>
 		private Process processor = null;
 		
 		/**
-		 * Sets the process function that will replace the {@link #accept(Message, String, Set)} method.
+		 * Sets the process function as an alternative to {@link #accept(Message, String, Set)}.
 		 * @param <T> this
 		 * @param processor the process function
 		 * @return this
@@ -214,55 +216,15 @@ public abstract class Action implements Item<Action.Type>
 		public final String category() { return StringUtils.toLowerCase(Action.class); }
 	}
 	
-	/**
-	 * The target entity type
-	 */
-	private Class<? extends Action.Type> entity = Action.Type.class;
+	protected Class<? extends Action.Type> defaultEntity() { return Action.Type.class; }
+	protected Supplier<? extends Action.Type> defaultCreator() { return Action.Type::new; }
+	protected Class<? extends Action> category() { return Action.class; }
 	
-	/**
-	 * Returns the target entity type
-	 * @return the target entity type
-	 */
-	public Class<? extends Action.Type> entity() { return entity; }
-	
-	/**
-	 * Sets the final entity type that shall be returned by the template.
-	 * @param type the entity type
-	 * @return this
-	 */
-	public Action entity(Class<? extends Action.Type> type) { this.entity = type; return this; }
-	
-	/**
-	 * The target entity creator
-	 */
-	private Supplier<? extends Action.Type> creator = Action.Type::new;
-	
-	/**
-	 * Returns the target entity creator
-	 * @return the target entity creator
-	 */
-	private Supplier<? extends Action.Type> creator() { return creator; }
-	
-	/**
-	 * Sets the final entity creator type that shall be used by the template.
-	 * @param creator the entity creator
-	 * @return this
-	 */
-	public Action creator(Supplier<? extends Action.Type> creator) { this.creator = creator; return this; }
-	
-	/**
-	 * Returns the template for this entity.
-	 * <p>If the entity instance has been fixed by {@link #entity(Type)}, then the template will use that instance.
-	 * Otherwise, it will return a new template based on the {@link #entity()} that you can override.</p>
-	 * <p>The template is automatically registered in the {@link Factory} for convenience.</p>
-	 * <p>A default {@link Template#builder(BiConsumer)} is set to register new instances in the {@link Registry} automatically.</p>
-	 * <p>If you want more control or change the behavior of this method, you can override it.</p>
-	 */
-	public Template<? extends Type> template()
+	public Action.Template template()
 	{
-		Action.Template<Type> t = new Action.Template<Type>(entity(), this.getClass())
+		Action.Template t = new Action.Template(entity(), this.getClass())
 			.creator(creator())
 			.builder((data, instance) -> { Registry.add(instance); });
-		return (Action.Template<Type>) Factory.add(t);
+		return (Action.Template) Factory.add(t);
 	}
 }

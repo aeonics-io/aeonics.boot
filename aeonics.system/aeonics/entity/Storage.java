@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import aeonics.data.Data;
@@ -34,7 +35,7 @@ import aeonics.util.StringUtils;
  * @see Storage#resolve(String, String)
  * @see Storage#relativize(String, String)
  */
-public abstract class Storage implements Item<Storage.Type>
+public abstract class Storage extends Item<Storage.Type>
 {
 	/**
 	 * Normalizes the provided path.
@@ -229,10 +230,7 @@ public abstract class Storage implements Item<Storage.Type>
 		public final String category() { return StringUtils.toLowerCase(Storage.class); }
 	}
 	
-	public Template<? extends Storage.Type> template()
-	{
-		return new Template<Storage.Type>(entity(), Storage.class, Storage.class);
-	}
+	protected Class<? extends Storage> category() { return Storage.class; }
 	
 	// =========================================
 	//
@@ -364,14 +362,13 @@ public abstract class Storage implements Item<Storage.Type>
 			}
 		}
 		
-		public Class<? extends File.Type> entity() { return File.Type.class; }
+		protected Class<? extends File.Type> defaultEntity() { return File.Type.class; }
+		protected Supplier<? extends File.Type> defaultCreator() { return File.Type::new; }
 		
+		@SuppressWarnings("unchecked")
 		public Template<? extends File.Type> template()
 		{
-			@SuppressWarnings("unchecked")
-			Template<File.Type> t = (Template<File.Type>) super.template();
-			return t.creator(File.Type::new)
-				.type(File.class)
+			return (Template<File.Type>) super.template()
 				.summary("Local file storage")
 				.description("This storage is a direct access to the hard drive and stores the content in files as provided by the underlying operating system.")
 				.add(new Parameter("root")
@@ -459,14 +456,13 @@ public abstract class Storage implements Item<Storage.Type>
 			}
 		}
 		
-		public Class<? extends Memory.Type> entity() { return Memory.Type.class; }
+		protected Class<? extends Memory.Type> defaultEntity() { return Memory.Type.class; }
+		protected Supplier<? extends Memory.Type> defaultCreator() { return Memory.Type::new; }
 		
+		@SuppressWarnings("unchecked")
 		public Template<? extends Memory.Type> template()
 		{
-			@SuppressWarnings("unchecked")
-			Template<Memory.Type> t = (Template<Memory.Type>) super.template();
-			return t.creator(Memory.Type::new)
-				.type(Memory.class)
+			return (Template<Memory.Type>) super.template()
 				.summary("Memory storage")
 				.description("This storage is non-persistent as it stores content directly in the heap memory of the application. However, it is the fastest to read and write data.");
 		}

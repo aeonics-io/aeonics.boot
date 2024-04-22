@@ -1,5 +1,6 @@
 package aeonics.template;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -72,9 +73,13 @@ public class Template<T extends Entity> implements Documented
 	public <U extends Template<T>> U removeParameter(String parameter) { parameters.remove(parameter); return (U) this; }
 	
 	/**
-	 * This method is an alias of {@link Config#declare(String, Parameter)}, it allows to
-	 * declare common entity configuration parameters at the template level.
-	 * The configuration parameters are defined for the {@link #category()} and {@link #type()} defined by this template.
+	 * The list of related configuration parameters that the target entity needs to watch 
+	 */
+	private List<String> configs = new ArrayList<>();
+	
+	/**
+	 * Creates and registers the specified configuration parameter.
+	 * <p>The configuration parameter registration will be bound to the {@link #type()} of the target entity.</p>
 	 * @param <U> the template type
 	 * @param config the parameter definition
 	 * @return this
@@ -82,6 +87,59 @@ public class Template<T extends Entity> implements Documented
 	public <U extends Template<T>> U config(Parameter config)
 	{
 		Manager.of(Config.class).declare(type(), config);
+		return config(type(), config.name());
+	}
+	
+	/**
+	 * Creates and registers the specified configuration parameter.
+	 * <p>The configuration parameter registration will be bound to the specified type regardless of the target entity type.</p>
+	 * @param <U> the template type
+	 * @param type the parameter category
+	 * @param config the parameter definition
+	 * @return this
+	 */
+	public <U extends Template<T>> U config(Class<?> type, Parameter config)
+	{
+		Manager.of(Config.class).declare(type(), config);
+		return config(type, config.name());
+	}
+	
+	/**
+	 * Registers the specified existing configuration parameter.
+	 * @param <U> the template type
+	 * @param type the parameter category
+	 * @param name the parameter name
+	 * @return this
+	 */
+	public <U extends Template<T>> U config(Class<?> type, String name)
+	{
+		this.configs.add(Config.implodeName(type, name));
+		return (U) this;
+	}
+	
+	/**
+	 * Registers the specified existing configuration parameter.
+	 * @param <U> the template type
+	 * @param type the parameter category
+	 * @param name the parameter name
+	 * @return this
+	 */
+	public <U extends Template<T>> U config(String type, String name)
+	{
+		this.configs.add(Config.implodeName(type, name));
+		return (U) this;
+	}
+	
+	/**
+	 * Registers the specified existing configuration parameter.
+	 * @param <U> the template type
+	 * @param type the parameter category
+	 * @param name the parameter name
+	 * @return this
+	 */
+	public <U extends Template<T>> U config(String name)
+	{
+		this.configs.add(Config.implodeName(Config.explodeName(name)));
 		return (U) this;
 	}
 	
@@ -316,8 +374,10 @@ public class Template<T extends Entity> implements Documented
 		if( !target().isInstance(instance) )
 			throw new RuntimeException("Entity instance does not match the target type");
 		instance.initialize(category(), type(), data.asString("__id"), internal);
-		if( !instance.category().equals(category()) || !instance.type().equals(type()) )
-			throw new RuntimeException("Entity category or type mismatch");
+		if( !instance.category().equals(category()) )
+			throw new RuntimeException("Entity category mismatch: " + instance.category() + " <> " + category());
+		if( !instance.type().equals(type()) )
+			throw new RuntimeException("Entity type mismatch: " + instance.type() + " <> " + type());
 		
 		if( !data.containsKey("name"))
 			data.put("name", category() + "." + type() + "." + name() + "-" + instance.id());
@@ -355,9 +415,9 @@ public class Template<T extends Entity> implements Documented
 		
 		if( Manager.of(Config.class) != null )
 		{
-			Config config = Manager.of(Config.class);
-			for( String key : config.all(type()).keySet() )
-				config.watch(type(), key, (c) -> instance.config(c.a, c.b));
+			Config configManager = Manager.of(Config.class);
+			for( String config : configs )
+				configManager.watch(config, (c) -> instance.config(c.a, c.b));
 		}
 		
 		if( builder != null )

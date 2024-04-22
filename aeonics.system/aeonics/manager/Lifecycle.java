@@ -5,7 +5,6 @@ import aeonics.entity.Registry;
 import aeonics.template.Factory;
 import aeonics.util.Callback;
 import aeonics.util.Internal;
-import aeonics.util.StringUtils;
 
 /**
  * The lifecycle manager should be considered as a global event bus for different application phases.
@@ -93,9 +92,4 @@ public abstract class Lifecycle extends Manager.Type
 	 * @param handler the handler to run
 	 */
 	public abstract void after(Phase phase, Callback.Once<Void> handler);
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Lifecycle} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Lifecycle.class); }
 }

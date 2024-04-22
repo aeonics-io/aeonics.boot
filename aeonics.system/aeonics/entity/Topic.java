@@ -2,6 +2,7 @@ package aeonics.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import aeonics.data.Data;
 import aeonics.entity.security.User;
@@ -21,7 +22,7 @@ import aeonics.util.Tuple;
  * A {@link Queue} can subscribe to a topic by providing a binding key. 
  * The mechanism to subscribe to a topic depends on the implementation.
  */
-public class Topic implements Item<Topic.Type>
+public class Topic extends Item<Topic.Type>
 {
 	public static class Type extends Entity
 	{
@@ -107,18 +108,21 @@ public class Topic implements Item<Topic.Type>
 		public final String category() { return StringUtils.toLowerCase(Topic.class); }
 	}
 	
-	private static Template<Topic.Type> template = new Template<Topic.Type>(Topic.Type.class, Topic.class, Topic.class)
-	.creator(Topic.Type::new)
-	.summary("Topic")
-	.description("Dispatches messages to subscribed queues.")
-	.add(new Relationship("queues")
-		.category(Queue.class)
-		.summary("Queues")
-		.description("The list of subscriptions.")
-		.add(new Parameter("binding")
-			.summary("Subscription binding key")
-			.description("The subscription key allows to filter the messages that the queue will receive.")));
+	protected Class<? extends Topic.Type> defaultEntity() { return Topic.Type.class; }
+	protected Supplier<? extends Topic.Type> defaultCreator() { return Topic.Type::new; }
+	protected Class<? extends Topic> category() { return Topic.class; }
 	
-	public Template<? extends Topic.Type> template() { return template; }
-	public Class<? extends Topic.Type> entity() { return Topic.Type.class; }
+	public Template<? extends Topic.Type> template()
+	{
+		return super.template()
+			.summary("Topic")
+			.description("Dispatches messages to subscribed queues.")
+			.add(new Relationship("queues")
+				.category(Queue.class)
+				.summary("Queues")
+				.description("The list of subscriptions.")
+				.add(new Parameter("binding")
+					.summary("Subscription binding key")
+					.description("The subscription key allows to filter the messages that the queue will receive.")));
+	}
 }

@@ -31,7 +31,7 @@ public abstract class Scheduler extends Manager.Type
 	/**
 	 * A task that should be executed at regular interval. The recurrence is defined by a RFC-5545 compliant "RRULE" and "DTSART".
 	 */
-	public static abstract class Cron implements Item<Cron.Type>
+	public static abstract class Cron extends Item<Cron.Type>
 	{
 		public static abstract class Type extends Entity implements Consumer<ZonedDateTime>
 		{
@@ -213,11 +213,6 @@ public abstract class Scheduler extends Manager.Type
 	 * recomputes the next action date.
 	 */
 	public abstract void refresh();
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Scheduler} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Scheduler.class); }
 	
 	/**
 	 * RRULE parser and iterator

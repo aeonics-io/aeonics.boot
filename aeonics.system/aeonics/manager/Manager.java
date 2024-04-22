@@ -21,7 +21,7 @@ import aeonics.util.StringUtils;
  * </p>
  * @param <T> The manager entity type
  */
-public abstract class Manager<T extends Manager.Type> implements Item<T>
+public abstract class Manager<T extends Manager.Type> extends Item<T>
 {
 	/**
 	 * The internal instance registry
@@ -50,11 +50,12 @@ public abstract class Manager<T extends Manager.Type> implements Item<T>
 		if( !type.isInstance(instance) ) throw new IllegalArgumentException("Invalid instance type");
 		synchronized(instances)
 		{
-			if( instances.containsKey(instance.type()) ) throw new RuntimeException("Instance is already set");
-			instances.put(instance.type(), instance);
+			String t = StringUtils.toLowerCase(type);
+			if( instances.containsKey(t) ) throw new RuntimeException("Instance is already set");
+			instances.put(t, instance);
 			
 			Objects.requireNonNullElse(Manager.of(Logger.class), Logger.CONSOLE)
-				.config(Manager.class, "Manager of {} has been set to {} from module {}", instance.type(), instance.getClass().getName(), instance.getClass().getModule().getName());
+				.config(Manager.class, "Manager of {} has been set to {} from module {}", t, instance.getClass().getName(), instance.getClass().getModule().getName());
 			return instance;
 		}
 	}
@@ -68,10 +69,11 @@ public abstract class Manager<T extends Manager.Type> implements Item<T>
 	{
 		synchronized(instances)
 		{
-			Manager.Type previous = instances.remove(StringUtils.toLowerCase(type));
+			String t = StringUtils.toLowerCase(type);
+			Manager.Type previous = instances.remove(t);
 			if( previous != null )
 				Objects.requireNonNullElse(Manager.of(Logger.class), Logger.CONSOLE)
-					.config(Manager.class, "Manager of {} has been removed", previous.type());
+					.config(Manager.class, "Manager of {} has been removed", t);
 		}
 	}
 	
@@ -88,13 +90,14 @@ public abstract class Manager<T extends Manager.Type> implements Item<T>
 		if( !type.isInstance(instance) ) throw new IllegalArgumentException("Invalid instance type");
 		synchronized(instances)
 		{
-			Manager.Type previous = instances.put(instance.type(), instance);
+			String t = StringUtils.toLowerCase(type);
+			Manager.Type previous = instances.put(t, instance);
 			if( previous != null )
 				Objects.requireNonNullElse(Manager.of(Logger.class), Logger.CONSOLE)
-					.config(Manager.class, "Manager of {} has been replaced by {} from module {}", instance.type(), instance.getClass().getName(), instance.getClass().getModule().getName());
+					.config(Manager.class, "Manager of {} has been replaced by {} from module {}", t, instance.getClass().getName(), instance.getClass().getModule().getName());
 			else
 				Objects.requireNonNullElse(Manager.of(Logger.class), Logger.CONSOLE)
-					.config(Manager.class, "Manager of {} has been set to {} from module {}", instance.type(), instance.getClass().getName(), instance.getClass().getModule().getName());
+					.config(Manager.class, "Manager of {} has been set to {} from module {}", t, instance.getClass().getName(), instance.getClass().getModule().getName());
 			return instance;
 		}
 	}
@@ -122,11 +125,8 @@ public abstract class Manager<T extends Manager.Type> implements Item<T>
 		 * Hardcoded category to the {@link Manager} class
 		 */
 		public final String category() { return StringUtils.toLowerCase(Manager.class); }
-		
-		/**
-		 * Returns the manager type
-		 * @return the manager type
-		 */
-		public abstract String type();
 	}
+	
+	@SuppressWarnings("unchecked")
+	protected Class<? extends Manager<T>> category() { return (Class<? extends Manager<T>>) (Class<?>) Manager.class; }
 }

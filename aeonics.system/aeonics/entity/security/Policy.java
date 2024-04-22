@@ -1,5 +1,7 @@
 package aeonics.entity.security;
 
+import java.util.function.Supplier;
+
 import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.entity.Registry;
@@ -25,7 +27,7 @@ import aeonics.util.StringUtils;
  * </ul>
  * Other custom policies may be implemented to combine {@link Type#isAllowed(User.Type, Data)} and {@link Type#isDenied(User.Type, Data)}.
  */
-public abstract class Policy implements Item<Policy.Type>
+public abstract class Policy extends Item<Policy.Type>
 {
 	// =========================================
 	//
@@ -62,7 +64,7 @@ public abstract class Policy implements Item<Policy.Type>
 	
 	public Template<? extends Policy.Type> template()
 	{
-		return new Template<Policy.Type>(entity(), Policy.class, Policy.class)
+		return super.template()
 			.add(new Parameter("scope")
 				.summary("Scope")
 				.description("The scope to which this policy applies. The scope will be used as a filter to select applicable policies."))
@@ -73,6 +75,8 @@ public abstract class Policy implements Item<Policy.Type>
 				.max(1))
 			;
 	}
+	
+	protected Class<? extends Policy> category() { return Policy.class; }
 	
 	// =========================================
 	//
@@ -110,14 +114,13 @@ public abstract class Policy implements Item<Policy.Type>
 			}
 		}
 		
-		public Class<? extends Allow.Type> entity() { return Allow.Type.class; }
+		protected Class<? extends Allow.Type> defaultEntity() { return Allow.Type.class; }
+		protected Supplier<? extends Allow.Type> defaultCreator() { return Allow.Type::new; }
 		
+		@SuppressWarnings("unchecked")
 		public Template<? extends Allow.Type> template()
 		{
-			@SuppressWarnings("unchecked")
-			Template<Allow.Type> t = (Template<Allow.Type>) super.template();
-			return t.creator(Allow.Type::new)
-				.type(Allow.class)
+			return (Template<Allow.Type>) super.template()
 				.summary("Allow Everyone")
 				.description("A policy that evaluates a security rule for everyone in order to allow access.");
 		}
@@ -153,14 +156,13 @@ public abstract class Policy implements Item<Policy.Type>
 			}
 		}
 		
-		public Class<? extends Deny.Type> entity() { return Deny.Type.class; }
+		protected Class<? extends Deny.Type> defaultEntity() { return Deny.Type.class; }
+		protected Supplier<? extends Deny.Type> defaultCreator() { return Deny.Type::new; }
 		
+		@SuppressWarnings("unchecked")
 		public Template<? extends Deny.Type> template()
 		{
-			@SuppressWarnings("unchecked")
-			Template<Deny.Type> t = (Template<Deny.Type>) super.template();
-			return t.creator(Deny.Type::new)
-				.type(Deny.class)
+			return (Template<Deny.Type>) super.template()
 				.summary("Deny Everyone")
 				.description("A policy that evaluates a security rule for everyone in order to deny access.");
 		}
@@ -292,14 +294,13 @@ public abstract class Policy implements Item<Policy.Type>
 			}
 		}
 		
-		public Class<? extends TargetedAllow.Type> entity() { return TargetedAllow.Type.class; }
+		protected Class<? extends TargetedAllow.Type> defaultEntity() { return TargetedAllow.Type.class; }
+		protected Supplier<? extends TargetedAllow.Type> defaultCreator() { return TargetedAllow.Type::new; }
 		
+		@SuppressWarnings("unchecked")
 		public Template<? extends TargetedAllow.Type> template()
 		{
-			@SuppressWarnings("unchecked")
-			Template<TargetedAllow.Type> t = (Template<TargetedAllow.Type>) super.template();
-			return t.creator(TargetedAllow.Type::new)
-				.type(TargetedAllow.class)
+			return (Template<TargetedAllow.Type>) super.template()
 				.summary("Allow Target")
 				.description("A policy that evaluates a security rule for specific targets (users, roles or groups) in order to allow access.");
 		}
@@ -336,14 +337,13 @@ public abstract class Policy implements Item<Policy.Type>
 			}
 		}
 		
-		public Class<? extends TargetedDeny.Type> entity() { return TargetedDeny.Type.class; }
+		protected Class<? extends TargetedDeny.Type> defaultEntity() { return TargetedDeny.Type.class; }
+		protected Supplier<? extends TargetedDeny.Type> defaultCreator() { return TargetedDeny.Type::new; }
 		
+		@SuppressWarnings("unchecked")
 		public Template<? extends TargetedDeny.Type> template()
 		{
-			@SuppressWarnings("unchecked")
-			Template<TargetedDeny.Type> t = (Template<TargetedDeny.Type>) super.template();
-			return t.creator(TargetedDeny.Type::new)
-				.type(TargetedDeny.class)
+			return (Template<TargetedDeny.Type>) super.template()
 				.summary("Deny Target")
 				.description("A policy that evaluates a security rule for specific targets (users, roles or groups) in order to deny access.");
 		}

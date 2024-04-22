@@ -490,9 +490,4 @@ public abstract class Monitor extends Manager.Type
 	 * @return the counter and accumulated value of the specified metric
 	 */
 	public abstract Data report(String level1, String level2, String level3, String level4);
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Monitor} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Monitor.class); }
 }

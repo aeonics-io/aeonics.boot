@@ -2,6 +2,7 @@ package aeonics.entity;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import aeonics.template.Relationship;
 
@@ -21,17 +22,19 @@ public class Flow extends Action
 		}
 	}
 	
-	public Class<? extends Action.Type> entity() { return Flow.Type.class; }
+	protected Class<? extends Flow.Type> defaultEntity() { return Flow.Type.class; }
+	protected Supplier<? extends Flow.Type> defaultCreator() { return Flow.Type::new; }
+	protected Class<? extends Flow> category() { return Flow.class; }
 	
-	private Template<Flow.Type> template = new Template<Flow.Type>(Flow.Type.class, Flow.class)
-		.creator(Flow.Type::new)
-		.summary("Flow")
-		.description("Flows regroup Queues, Actions and Destinations into a logical runtime context. "
-			+ "Meanwhile, Flows can also be embeded in another flow as an Action")
-		.add(new Relationship("queues")
-			.summary("Queues")
-			.description("The list of queues that are considered to be part of this flow."))
-		;
-	
-	public Template<Flow.Type> template() { return template; }
+	public Action.Template template()
+	{
+		return super.template()
+			.summary("Flow")
+			.description("Flows regroup Queues, Actions and Destinations into a logical runtime context. "
+				+ "Meanwhile, Flows can also be embeded in another flow as an Action")
+			.add(new Relationship("queues")
+				.summary("Queues")
+				.description("The list of queues that are considered to be part of this flow."))
+			; 
+	}
 }

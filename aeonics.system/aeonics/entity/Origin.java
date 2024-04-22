@@ -4,6 +4,7 @@ import java.io.Closeable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import aeonics.data.Data;
 import aeonics.manager.Executor;
@@ -14,6 +15,7 @@ import aeonics.manager.Network;
 import aeonics.manager.Scheduler;
 import aeonics.manager.Executor.Task;
 import aeonics.template.Channel;
+import aeonics.template.Factory;
 import aeonics.template.Item;
 import aeonics.template.Parameter;
 import aeonics.template.Relationship;
@@ -27,16 +29,59 @@ import aeonics.util.Tuple;
  * which will transfer the message according to the related topics.</p>
  * <p>This class offers an incomplete {@link Template} that defines the relationship with {@link Topic}. 
  * You should thus extend this template in your implementation.</p>
+ * 
+ * <p>There are two recommended ways to create your own item inline (without creating a full class).
+ * The first method allows to provide the data collector function and registers automatically the template in
+ * the factory and the instance in the registry:</p>
+ * <pre>
+ * Origin.Type item = new Origin() { } // &lt;-- note the '{ }' to create a new anonymous class
+ *     
+ *     // specify which variant to use
+ *     .entity(Origin.Background.class)
+ *     .creator(Origin.Background::new)
+ *     
+ *     .template() // &lt;-- create the template and register it in the factory
+ *     
+ *     // add all your template documentation
+ *     .summary("Does something")
+ *     
+ *     .build() // &lt;-- create an instance of the entity and register it in the registry
+ *     
+ *     // set the processing function
+ *     .<Origin.Background>cast()
+ *     .run(() -> { })
+ * </pre>
+ * 
+ * <p>If you need more control over the behavior such as private member variables or multiple
+ * methods, then you need to declare a custom entity end register it <b>before</b> calling the template method:</p>
+ * <pre>
+ * public static class MyEntity extends Origin.Type {
+ *     private void start() { }
+ *     public void stop() { }
+ * }
+ * 
+ * Origin.Type item = new Origin() { } // &lt;-- note the '{ }' to create a new anonymous class
+ *     
+ *     // register the custom entity before calling the template
+ *     .entity(MyEntity.class)
+ *     .creator(MyEntity::new)
+ *     
+ *     .template() // &lt;-- create the template and register it in the factory
+ *     
+ *     // add all your template documentation
+ *     .summary("Do something")
+ *     
+ *     .build(); // &lt;-- create an instance of the entity and register it in the registry
+ * </pre>
  */
-public abstract class Origin implements Item<Origin.Type>
+public abstract class Origin extends Item<Origin.Type>
 {
 	/**
 	 * Superclass template for actions
-	 * @param <T> the action type
 	 */
-	public static class Template<T extends Origin.Type> extends aeonics.template.Template<T>
+	public static class Template extends aeonics.template.Template<Origin.Type>
 	{
-		public Template(Class<? extends T> target, Class<? extends Item<? super T>> type)
+		public Template(Class<? extends Origin.Type> target, Class<? extends Origin> type)
 		{
 			super(target, type, Origin.class);
 			add(new Relationship("topics")
@@ -66,7 +111,7 @@ public abstract class Origin implements Item<Origin.Type>
 		 * @param channel the channel to add
 		 * @return this
 		 */
-		public Origin.Template<T> output(Channel channel)
+		public Origin.Template output(Channel channel)
 		{
 			Objects.requireNonNull(channel);
 			for( Channel c : outputs ) if( c.name().equals(channel.name()) ) throw new IllegalArgumentException("Duplicate channel");
@@ -88,7 +133,7 @@ public abstract class Origin implements Item<Origin.Type>
 	 * Superclass for all origin entities.
 	 * The {@link #emit(Message, String)} method will publish the message in the topic specified in the entity relationships.
 	 */
-	public static abstract class Type extends Entity implements Closeable
+	public static class Type extends Entity implements Closeable
 	{
 		/**
 		 * This method will call the {@link Topic.Type#publish(Message)} method of all topics that are bound to the specified channel.
@@ -217,18 +262,54 @@ public abstract class Origin implements Item<Origin.Type>
 		public void stopping(boolean value) { if( value ) state = 3; }
 		
 		/**
+		 * The start function
+		 */
+		private Runnable start = null;
+		
+		/**
 		 * Starts this Origin entity.
 		 * The Origin can only be started if it is currently stopped, otherwise it does nothing.
 		 * Implementations are responsible to set and maintain the internal state.
 		 */
-		public abstract void start();
+		public void start()
+		{
+			if( start != null ) start.run();
+			else throw new IllegalStateException("Start function is not set");
+		}
+		
+		/**
+		 * Sets the inlune start function as an alternative to {@link #start()}.
+		 * @param <T> this
+		 * @param starter the start function
+		 * @return this
+		 */
+		@SuppressWarnings("unchecked")
+		public <T extends Origin.Type> T start(Runnable starter) { this.start = starter; return (T) this; }
+		
+		/**
+		 * The stop function.
+		 */
+		private Runnable stop = null;
 		
 		/**
 		 * Stops this Origin entity.
 		 * The Origin can only be stopped if it is currently running, otherwise it does nothing.
 		 * Implementations are responsible to set and maintain the internal state.
 		 */
-		public abstract void stop();
+		public void stop()
+		{
+			if( stop != null ) stop();
+			else throw new IllegalStateException("Stop function is not set");
+		}
+		
+		/**
+		 * Sets the stop function as an alternative to {@link #stop()}.
+		 * @param <T> this
+		 * @param stopper the stop function
+		 * @return this
+		 */
+		@SuppressWarnings("unchecked")
+		public <T extends Origin.Type> T stop(Runnable stopper) { this.stop = stopper; return (T) this; }
 		
 		/**
 		 * Calls {@link #stop()}
@@ -241,10 +322,17 @@ public abstract class Origin implements Item<Origin.Type>
 		public final String category() { return StringUtils.toLowerCase(Origin.class); }
 	}
 	
-	public abstract Origin.Template<? extends Origin.Type> template();
+	protected Class<? extends Origin.Type> defaultEntity() { return Origin.Type.class; }
+	protected Supplier<? extends Origin.Type> defaultCreator() { return Origin.Type::new; }
+	protected Class<? extends Origin> category() { return Origin.class; }
 	
-	public Class<? extends Origin.Type> entity() { return Origin.Type.class; }
-	
+	public Origin.Template template()
+	{
+		Origin.Template t = new Origin.Template(entity(), this.getClass())
+			.creator(creator())
+			.builder((data, instance) -> { Registry.add(instance); });
+		return (Origin.Template) Factory.add(t);
+	}
 	// =========================================
 	//
 	// BACKGROUND ORIGIN
@@ -255,8 +343,31 @@ public abstract class Origin implements Item<Origin.Type>
 	 * This class represents a data Origin that runs in the background in order to collect data and inject it in the system.
 	 * <p>You should implement the {@link #run()} method and call the {@link #emit(Message, String)} method to inject data in the system.</p>
 	 */
-	public static abstract class Background extends Origin.Type implements Runnable
+	public static class Background extends Origin.Type implements Runnable
 	{
+		/**
+		 * The run function
+		 */
+		private Runnable run = null;
+		
+		/**
+		 * Sets the run function as an alternative to {@link #run()}.
+		 * @param <T> this
+		 * @param runner the run function
+		 * @return this
+		 */
+		@SuppressWarnings("unchecked")
+		public <T extends Background> T run(Runnable runner) { this.run = runner; return (T) this; }
+		
+		/**
+		 * Collects data in the background and calls {@link #emit(Message, String)} method to inject data in the system.
+		 */
+		public void run()
+		{
+			if( run != null ) run.run();
+			else throw new IllegalStateException("Run function is not set");
+		}
+		
 		/**
 		 * A reference to the thread in which this Origin is running.
 		 */
@@ -316,7 +427,7 @@ public abstract class Origin implements Item<Origin.Type>
 	 * <p>If the connection is interrupted, this endpoint will attempt to reconnect every second (unless it is stopped).</p>
 	 * <p>You should implement the {@link #connect()} method and call the {@link #emit(Message, String)} method to inject data in the system.</p>
 	 */
-	public static abstract class NetworkServer extends Origin.Type
+	public static class NetworkServer extends Origin.Type
 	{
 		/**
 		 * A reference to the network server.
@@ -324,11 +435,29 @@ public abstract class Origin implements Item<Origin.Type>
 		private Network.Server server = null;
 		
 		/**
+		 * The connection supplier
+		 */
+		private Supplier<Network.Server> connect = null;
+		
+		/**
 		 * Returns a server network connection. 
 		 * @return a server network connection
 		 * @throws Exception if an error happens while establishing the connection
 		 */
-		public abstract Network.Server connect() throws Exception;
+		public Network.Server connect() throws Exception
+		{
+			if( connect != null ) return connect.get();
+			else throw new IllegalStateException("Connect function is not set");
+		}
+		
+		/**
+		 * Sets the connect function as an alternative to {@link #connect()}.
+		 * @param <T> this
+		 * @param connecter the connect function
+		 * @return this
+		 */
+		@SuppressWarnings("unchecked")
+		public <T extends NetworkServer> T connect(Supplier<Network.Server> connecter) { this.connect = connecter; return (T) this; }
 		
 		public void start()
 		{
@@ -403,7 +532,7 @@ public abstract class Origin implements Item<Origin.Type>
 	 * <p>If the connection is interrupted, this endpoint will attempt to reconnect every second (unless it is stopped).</p>
 	 * <p>You should implement the {@link #connect()} method and call the {@link #emit(Message, String)} method to inject data in the system.</p>
 	 */
-	public static abstract class NetworkClient extends Origin.Type
+	public static class NetworkClient extends Origin.Type
 	{
 		/**
 		 * A reference to the network connection.
@@ -411,11 +540,29 @@ public abstract class Origin implements Item<Origin.Type>
 		private Network.Connection connection = null;
 		
 		/**
-		 * Returns a network connection. 
-		 * @return a network connection
+		 * The connection supplier
+		 */
+		private Supplier<Network.Connection> connect = null;
+		
+		/**
+		 * Returns a server network connection. 
+		 * @return a server network connection
 		 * @throws Exception if an error happens while establishing the connection
 		 */
-		public abstract Network.Connection connect() throws Exception;
+		public Network.Connection connect() throws Exception
+		{
+			if( connect != null ) return connect.get();
+			else throw new IllegalStateException("Connect function is not set");
+		}
+		
+		/**
+		 * Sets the connect function as an alternative to {@link #connect()}.
+		 * @param <T> this
+		 * @param connecter the connect function
+		 * @return this
+		 */
+		@SuppressWarnings("unchecked")
+		public <T extends NetworkClient> T connect(Supplier<Network.Connection> connecter) { this.connect = connecter; return (T) this; }
 		
 		public void start()
 		{

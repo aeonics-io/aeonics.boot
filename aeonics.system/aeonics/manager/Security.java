@@ -9,7 +9,6 @@ import aeonics.entity.security.Policy;
 import aeonics.entity.security.Provider;
 import aeonics.entity.security.Token;
 import aeonics.entity.security.User;
-import aeonics.util.StringUtils;
 
 /**
  * Manages the global security settings in the system and defines the common
@@ -189,9 +188,4 @@ public abstract class Security extends Manager.Type
 	 * @param user the target user, must not be null and must not be {@link User#SYSTEM} or {@link User#ANONYMOUS}
 	 */
 	public abstract void clearTokens(User.Type user);
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Security} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Security.class); }
 }

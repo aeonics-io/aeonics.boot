@@ -1,7 +1,6 @@
 package aeonics.manager;
 
 import aeonics.data.Data;
-import aeonics.util.StringUtils;
 
 /**
  * The Vault is meant to store sensitive information in a secure manner, typically encrypted.
@@ -66,9 +65,4 @@ public abstract class Vault extends Manager.Type
 	 * @throws SecurityException if the key does not match or if any other underlying security exception happens
 	 */
 	public abstract void remove(String name, String key) throws SecurityException;
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Vault} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Vault.class); }
 }

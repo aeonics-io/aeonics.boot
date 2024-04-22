@@ -9,7 +9,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import aeonics.entity.Origin;
-import aeonics.util.StringUtils;
 
 /**
  * Manages the execution of tasks accross the system.
@@ -93,11 +92,6 @@ public abstract class Executor extends Manager.Type
 	 * @return the task object to eventually chain or cancel operations
 	 */
 	public abstract <T> Task<T> io(Supplier<T> task);
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Executor} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Executor.class); }
 	
 	/**
 	 * This class represents a task that is running, is done or will run in the future.

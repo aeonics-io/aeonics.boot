@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 import aeonics.data.Data;
 import aeonics.manager.Logger;
@@ -27,8 +28,46 @@ import aeonics.util.StringUtils;
 /**
  * This entity represents a JDBC connection to a database.
  * It wraps the query operations with a connection pool and returns the result as a {@link Data} structure.
+ * 
+ * <p>There are two recommended ways to create your own item inline (without creating a full class).
+ * The first method allows to provide the data connection establishment function and registers automatically the template in
+ * the factory and the instance in the registry:</p>
+ * <pre>
+ * Database.Type item = new Database() { } // &lt;-- note the '{ }' to create a new anonymous class
+ *     
+ *     .template() // &lt;-- create the template and register it in the factory
+ *     
+ *     // add all your template documentation
+ *     .summary("My favourite database")
+ *     
+ *     .build() // &lt;-- create an instance of the entity and register it in the registry
+ *     
+ *     // set the processing function
+ *     .connection(() -> { return new Database.PooledConnection(item, null); }); // &lt;-- the connection establishment function
+ * </pre>
+ * 
+ * <p>If you need more control over the behavior such as private member variables or multiple
+ * methods, then you need to declare a custom entity end register it <b>before</b> calling the template method:</p>
+ * <pre>
+ * public static class MyEntity extends Database.Type {
+ *     protected Database.PooledDatabase connection() { return null; }
+ * }
+ * 
+ * Database.Type action = new Database() { } // &lt;-- note the '{ }' to create a new anonymous class
+ *     
+ *     // register the custom entity before calling the template
+ *     .entity(MyEntity.class)
+ *     .creator(MyEntity::new)
+ *     
+ *     .template() // &lt;-- create the template and register it in the factory
+ *     
+ *     // add all your template documentation
+ *     .summary("My database")
+ *     
+ *     .build(); // &lt;-- create an instance of the entity and register it in the registry
+ * </pre>
  */
-public abstract class Database implements Item<Database.Type>
+public abstract class Database extends Item<Database.Type>
 {
 	/** 
 	 * JDBC 4.3 Specification (JSR 221)
@@ -382,14 +421,32 @@ public abstract class Database implements Item<Database.Type>
 	/**
 	 * Superclass for all database entities.
 	 */
-	public abstract static class Type extends Entity
+	public static class Type extends Entity
 	{
+		/**
+		 * The inline connection supplier
+		 */
+		private Supplier<PooledConnection> connection = null;
+		
+		/**
+		 * Sets the process function as an alternative to {@link #connection()}.
+		 * @param <T> this
+		 * @param connecter the connection supplier
+		 * @return this
+		 */
+		@SuppressWarnings("unchecked")
+		public <T extends Database.Type> T connection(Supplier<PooledConnection> connecter) { this.connection = connecter; return (T) this; }
+		
 		/**
 		 * Returns a new connection to the database.
 		 * This method will be called on-demand as part of the connection pool.
 		 * @return a new connection to the database
 		 */
-		abstract protected PooledConnection connection();
+		protected PooledConnection connection()
+		{
+			if( connection != null ) return connection.get();
+			else return null;
+		}
 		
 		// =========================================
 		//
@@ -684,14 +741,17 @@ public abstract class Database implements Item<Database.Type>
 		public final String category() { return StringUtils.toLowerCase(Database.class); }
 	}
 	
+	protected Class<? extends Database.Type> defaultEntity() { return Database.Type.class; }
+	protected Supplier<? extends Database.Type> defaultCreator() { return Database.Type::new; }
+	protected Class<? extends Database> category() { return Database.class; }
+	
 	public Template<? extends Database.Type> template()
 	{
-		return new Template<Database.Type>(entity(), Database.class, Database.class)
+		return super.template()
 			.add(new Parameter("size")
 				.summary("Maximum number of connections")
 				.description("The maximum number of simultaneous connections to the database. Connections will only be established on-demand up to this limit.")
 				.defaultValue(Data.of(1)))
-			
 			;
 	}
 }

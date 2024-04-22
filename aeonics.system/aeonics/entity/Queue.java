@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import aeonics.data.Data;
 import aeonics.manager.Executor;
@@ -30,7 +31,7 @@ import aeonics.util.Tuple;
  * <p>The queue will send messages to the related {@link Action} and {@link Destination} based
  * on the different parameters and policy.</p>
  */
-public class Queue implements Item<Queue.Type>
+public class Queue extends Item<Queue.Type>
 {
 	/**
 	 * This is the default entity to manage the orchestration of the different messages.
@@ -268,52 +269,62 @@ public class Queue implements Item<Queue.Type>
 		public final String category() { return StringUtils.toLowerCase(Queue.class); }
 	}
 	
-	private static Template<Queue.Type> template = new Template<Queue.Type>(Queue.Type.class, Queue.class, Queue.class)
-		.creator(Queue.Type::new)
-		.summary("Queue")
-		.description("The queue will buffer messages in memory and process them according to the configured parameters.")
-		.add(new Parameter("limit")
-			.summary("Maximum number of queued messages")
-			.description("This parameter defines the maximum number of messages that can be queued. If the limit is reached, "
-				+ "the queue will block the publisher until some spots are freed. To disable the limit, set it to a negative value. "
-				+ "If the limit is set to 0, then it means there will not be any queuing and the messages will be processed directly as they arrive.")
-			.defaultValue(Data.of(-1)))
-		.add(new Parameter("concurrency")
-			.summary("Concurrency level")
-			.description("The concurrency level defines how many messages can be processed simultaneously. "
-				+ "In order to ensure messages are processed sequentially, set this parameter to 1. The value 0 or a negative value means "
-				+ "that there is no limit to the number of concurrent processing. In a way, this means that there is no queuing because "
-				+ "all messages are sent for processing immediately. The default value is the number of processors on the machine.")
-			.defaultValue(Data.of(Runtime.getRuntime().availableProcessors())))
-		.add(new Parameter("priority")
-			.summary("High priority")
-			.description("Whether or not this queue should execute in high priority mode.")
-			.defaultValue(Data.of(false)))
-		.add(new Relationship("actions")
-			.category(Action.class)
-			.summary("Linked Actions")
-			.description("List of action entities that are directly connected to this queue.")
-			.add(new Parameter("input")
-				.summary("Input Channel")
-				.description("The name of the input channel to which this action is bound.")))
-		.add(new Relationship("destinations")
-			.category(Destination.class)
-			.summary("Linked Destinations")
-			.description("List of destination entities that are directly connected to this queue.")
-			.add(new Parameter("input")
-				.summary("Input Channel")
-				.description("The name of the input channel to which this action is bound.")))
-		.builder((data, instance) ->
-		{
-			instance.concurrency = instance.valueOf("concurrency").asInt();
-			instance.limit = instance.valueOf("limit").asInt();
-		})
-		.modifier((data, instance) ->
-		{
-			instance.concurrency = instance.valueOf("concurrency").asInt();
-			instance.limit = instance.valueOf("limit").asInt();
-		});
-			
-	public Template<Queue.Type> template() { return template; }
-	public Class<? extends Queue.Type> entity() { return Queue.Type.class; }
+	protected Class<? extends Queue.Type> defaultEntity() { return Queue.Type.class; }
+	protected Supplier<? extends Queue.Type> defaultCreator() { return Queue.Type::new; }
+	protected Class<? extends Queue> category() { return Queue.class; }
+	
+	public Template<? extends Queue.Type> template()
+	{
+		return super.template()
+			.summary("Queue")
+			.description("The queue will buffer messages in memory and process them according to the configured parameters.")
+			.add(new Parameter("limit")
+				.summary("Maximum number of queued messages")
+				.description("This parameter defines the maximum number of messages that can be queued. If the limit is reached, "
+					+ "the queue will block the publisher until some spots are freed. To disable the limit, set it to a negative value. "
+					+ "If the limit is set to 0, then it means there will not be any queuing and the messages will be processed directly as they arrive.")
+				.defaultValue(Data.of(-1)))
+			.add(new Parameter("concurrency")
+				.summary("Concurrency level")
+				.description("The concurrency level defines how many messages can be processed simultaneously. "
+					+ "In order to ensure messages are processed sequentially, set this parameter to 1. The value 0 or a negative value means "
+					+ "that there is no limit to the number of concurrent processing. In a way, this means that there is no queuing because "
+					+ "all messages are sent for processing immediately. The default value is the number of processors on the machine.")
+				.defaultValue(Data.of(Runtime.getRuntime().availableProcessors())))
+			.add(new Parameter("priority")
+				.summary("High priority")
+				.description("Whether or not this queue should execute in high priority mode.")
+				.defaultValue(Data.of(false)))
+			.add(new Relationship("actions")
+				.category(Action.class)
+				.summary("Linked Actions")
+				.description("List of action entities that are directly connected to this queue.")
+				.add(new Parameter("input")
+					.summary("Input Channel")
+					.description("The name of the input channel to which this action is bound.")))
+			.add(new Relationship("destinations")
+				.category(Destination.class)
+				.summary("Linked Destinations")
+				.description("List of destination entities that are directly connected to this queue.")
+				.add(new Parameter("input")
+					.summary("Input Channel")
+					.description("The name of the input channel to which this action is bound.")))
+			.builder((data, instance) ->
+			{
+				if( instance instanceof Queue.Type)
+				{
+					((Queue.Type)instance).concurrency = instance.valueOf("concurrency").asInt();
+					((Queue.Type)instance).limit = instance.valueOf("limit").asInt();
+				}
+				Registry.add(instance);
+			})
+			.modifier((data, instance) ->
+			{
+				if( instance instanceof Queue.Type)
+				{
+					((Queue.Type)instance).concurrency = instance.valueOf("concurrency").asInt();
+					((Queue.Type)instance).limit = instance.valueOf("limit").asInt();
+				}
+			});
+	}
 }

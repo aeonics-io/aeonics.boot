@@ -2,10 +2,8 @@ package aeonics.template;
 
 import java.util.function.Supplier;
 
-import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.entity.Registry;
-import aeonics.util.StringUtils;
 
 /**
  * Represents a cohesive unit combining an {@link Entity} and its associated {@link Template}.
@@ -70,7 +68,8 @@ import aeonics.util.StringUtils;
  *
  * @param <T> the supertype of entity this Item extends
  */
-public interface Item<T extends Entity>
+@SuppressWarnings("unchecked")
+public abstract class Item<T extends Entity>
 {
 	/**
 	 * Returns the template to build the target entity.
@@ -78,36 +77,86 @@ public interface Item<T extends Entity>
 	 * Although, it may also provide a partial template that subclassed may complement.</p>
 	 * @return the matching entity template
 	 */
-	public Template<? extends T> template();
+	public Template<? extends T> template()
+	{
+		Template<? extends T> t = new Template<T>(entity(), (Class<? extends Item<? super T>>) this.getClass(), category())
+			.creator(creator())
+			.builder((data, instance) -> { Registry.add(instance); });
+		return Factory.add(t);
+	}
 	
 	/**
-	 * Returns the target entity class definition.
-	 * @return the entity class definition
+	 * The target entity type
 	 */
-	public Class<? extends T> entity();
+	private Class<? extends T> entity = null;
 	
 	/**
-	 * Returns an item with a default template based on the target entity implementation.
-	 * The item template is automatically added to the {@link Factory} and all instances it creates are automatically added to the {@link Registry}.
-	 * 
+	 * Returns the target entity type
+	 * @return the target entity type
+	 */
+	public Class<? extends T> entity() { return entity == null ? defaultEntity() : entity; }
+	
+	/**
+	 * Sets the final entity type that shall be returned by the template.
+	 * @param type the entity type
+	 * @return this
+	 */
+	public Item<T> entity(Class<? extends T> type) { this.entity = type; return this; }
+	
+	/**
+	 * Returns the default target entity type.
+	 * This method should be implemented by subclasses to specify the entity type.
+	 * @return the default target entity type
+	 */
+	protected abstract Class<? extends T> defaultEntity();
+	
+	/**
+	 * The target entity creator
+	 */
+	private Supplier<? extends T> creator = null;
+	
+	/**
+	 * Returns the target entity creator
+	 * @return the target entity creator
+	 */
+	public Supplier<? extends T> creator() { return creator == null ? defaultCreator() : creator; }
+	
+	/**
+	 * Sets the final entity creator type that shall be used by the template.
+	 * @param creator the entity creator
+	 * @return this
+	 */
+	public Item<T> creator(Supplier<? extends T> creator) { this.creator = creator; return this; }
+	
+	/**
+	 * Returns the default target entity creator.
+	 * This method should be implemented by subclasses to specify the entity creator.
+	 * @return the default target entity creator
+	 */
+	protected abstract Supplier<? extends T> defaultCreator();
+	
+	/**
+	 * Returns the target entity category.
+	 * This method should be implemented by subclasses to specify the entity category.
+	 * @return the target entity category
+	 */
+	protected abstract Class<? extends Item<? super T>> category();
+	
+	/**
+	 * Returns an anonymous inline item based on the target entity implementation.
 	 * @param <X> the entity target type
 	 * @param category the entity category. It is the entity category as registered in the Factory and Registry. See {@link Factory#of(String)} and {@link Registry#of(String)}.
 	 * @param target the target entity type. It is the entity instance to create and it will be used as the entity type. See {@link Factory#get(String)}.
 	 * @param creator the custom instance creator that provides new instance of the target entity.
-	 * @return an item with a default template
+	 * @return a new anonymous item instance
 	 */
 	public static <X extends Entity> Item<X> from(Class<? extends Item<? super X>> category, Class<X> target, Supplier<X> creator)
 	{
 		return new Item<X>()
 		{
-			@SuppressWarnings({ "rawtypes", "unchecked" })
-			private Template<? extends X> template = Factory.add(
-				new Template(target, StringUtils.toLowerCase(target), StringUtils.toLowerCase(category))
-				{
-					public X build(Data data) { return (X) Registry.add(super.build(data)); } 
-				}.creator(creator));
-			public Template<? extends X> template() { return template; }
-			public Class<? extends X> entity() { return target; }
+			protected Class<? extends X> defaultEntity() { return target; }
+			protected Supplier<? extends X> defaultCreator() { return creator; }
+			protected Class<? extends Item<? super X>> category() { return category; }
 		};
 	}
 }

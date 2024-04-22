@@ -1,5 +1,7 @@
 package aeonics.entity.security;
 
+import java.util.function.Supplier;
+
 import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.manager.Security;
@@ -13,7 +15,7 @@ import aeonics.util.StringUtils;
  * This item plays a role in the definition of the {@link Security}.
  * It represents a group of {@link User}. All users inherit the {@link Role} of the group(s) they are member of.
  */
-public class Group implements Item<Group.Type>
+public class Group extends Item<Group.Type>
 {
 	/**
 	 * Superclass for all group entities.
@@ -21,17 +23,18 @@ public class Group implements Item<Group.Type>
 	public static class Type extends Entity
 	{
 		/**
-		 * Hardcoded category to the {@link Role} class
+		 * Hardcoded category to the {@link Group} class
 		 */
 		public final String category() { return StringUtils.toLowerCase(Group.class); }
 	}
 	
-	public Class<? extends Group.Type> entity() { return Group.Type.class; }
+	protected Class<? extends Group.Type> defaultEntity() { return Group.Type.class; }
+	protected Supplier<? extends Group.Type> defaultCreator() { return Group.Type::new; }
+	protected Class<? extends Group> category() { return Group.class; }
 	
 	public Template<? extends Group.Type> template()
 	{
-		return new Template<Group.Type>(entity(), Group.class, Group.class)
-			.creator(Group.Type::new)
+		return super.template()
 			.summary("Group")
 			.description("A group represents a set of users that share common attributes and/or roles. It is useful if you have predefined security policies and you do not want to defined them on a per-user level.")
 			.add(new Parameter("attributes")

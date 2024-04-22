@@ -3,7 +3,6 @@ package aeonics.manager;
 import java.lang.ref.WeakReference;
 
 import aeonics.util.Callback;
-import aeonics.util.StringUtils;
 
 /**
  * This manager is keeping track of elements that expire or should be triggered after a specified amount of time.
@@ -84,9 +83,4 @@ public abstract class Timeout extends Manager.Type
 	 * You should not need to call this method unless in some specific circumstances.
 	 */
 	public abstract void refresh();
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Timeout} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Timeout.class); }
 }

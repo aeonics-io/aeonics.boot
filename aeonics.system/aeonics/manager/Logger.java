@@ -2,11 +2,12 @@ package aeonics.manager;
 
 import java.util.function.Supplier;
 
+import aeonics.data.Data;
 import aeonics.template.Factory;
+import aeonics.template.Parameter;
 import aeonics.template.Template;
 import aeonics.util.Internal;
 import aeonics.util.Json;
-import aeonics.util.StringUtils;
 
 /**
  * This entity manages the logs of the entire system.
@@ -709,11 +710,6 @@ public abstract class Logger extends Manager.Type
 	}
 	
 	/**
-	 * Hardcoded value of the manager type to the {@link Logger} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Logger.class); }
-	
-	/**
 	 * Default initial logger template and entity implementation
 	 */
 	private static final class ConsoleLogger extends Manager<Logger>
@@ -728,12 +724,13 @@ public abstract class Logger extends Manager.Type
 		
 		public Template<? extends Logger> template()
 		{
-			return new Template<Implementation>(Implementation.class, StringUtils.toLowerCase(Logger.class), StringUtils.toLowerCase(Manager.class))
-				.creator(Implementation::new)
+			return super.template()
 				.summary("Console logger")
 				.description("Sends all logs in JSON format to the standard output console regardless of the log level.");
 		}
-		public Class<? extends Logger> entity() { return Implementation.class; }		
+		
+		protected Class<? extends ConsoleLogger.Implementation> defaultEntity() { return ConsoleLogger.Implementation.class; }
+		protected Supplier<? extends ConsoleLogger.Implementation> defaultCreator() { return ConsoleLogger.Implementation::new; }
 	}
 	
 	/**

@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 
 import aeonics.data.Data;
 import aeonics.manager.Executor.Task;
-import aeonics.util.StringUtils;
 
 /**
  * Manages restore points of the system.
@@ -77,9 +76,4 @@ public abstract class Snapshot extends Manager.Type
 	 * @return the the latest snapshot name
 	 */
 	abstract public String latest();
-	
-	/**
-	 * Hardcoded value of the manager type to the {@link Snapshot} class
-	 */
-	public final String type() { return StringUtils.toLowerCase(Snapshot.class); }
 }
