@@ -269,7 +269,7 @@ public class Queue extends Item<Queue.Type>
 		public final String category() { return StringUtils.toLowerCase(Queue.class); }
 	}
 	
-	protected Class<? extends Queue.Type> defaultEntity() { return Queue.Type.class; }
+	protected Class<? extends Queue.Type> defaultTarget() { return Queue.Type.class; }
 	protected Supplier<? extends Queue.Type> defaultCreator() { return Queue.Type::new; }
 	protected Class<? extends Queue> category() { return Queue.class; }
 	

@@ -108,7 +108,7 @@ public class Topic extends Item<Topic.Type>
 		public final String category() { return StringUtils.toLowerCase(Topic.class); }
 	}
 	
-	protected Class<? extends Topic.Type> defaultEntity() { return Topic.Type.class; }
+	protected Class<? extends Topic.Type> defaultTarget() { return Topic.Type.class; }
 	protected Supplier<? extends Topic.Type> defaultCreator() { return Topic.Type::new; }
 	protected Class<? extends Topic> category() { return Topic.class; }
 	

@@ -22,6 +22,11 @@ import aeonics.util.StringUtils;
  */
 public abstract class Monitor extends Manager.Type
 {
+	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Monitor.class; }
+	
 	public static final String unspecified = "unspecified";
 	
 	/**

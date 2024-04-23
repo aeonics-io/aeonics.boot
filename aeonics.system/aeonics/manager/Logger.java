@@ -2,9 +2,7 @@ package aeonics.manager;
 
 import java.util.function.Supplier;
 
-import aeonics.data.Data;
 import aeonics.template.Factory;
-import aeonics.template.Parameter;
 import aeonics.template.Template;
 import aeonics.util.Internal;
 import aeonics.util.Json;
@@ -16,6 +14,11 @@ import aeonics.util.Json;
  */
 public abstract class Logger extends Manager.Type
 {
+	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Logger.class; }
+	
 	/**
 	 * Severe errors (1000)
 	 */
@@ -729,7 +732,7 @@ public abstract class Logger extends Manager.Type
 				.description("Sends all logs in JSON format to the standard output console regardless of the log level.");
 		}
 		
-		protected Class<? extends ConsoleLogger.Implementation> defaultEntity() { return ConsoleLogger.Implementation.class; }
+		protected Class<? extends ConsoleLogger.Implementation> defaultTarget() { return ConsoleLogger.Implementation.class; }
 		protected Supplier<? extends ConsoleLogger.Implementation> defaultCreator() { return ConsoleLogger.Implementation::new; }
 	}
 	
@@ -739,5 +742,5 @@ public abstract class Logger extends Manager.Type
 	 * @hidden
 	 */
 	@Internal
-	public static final Logger CONSOLE = Factory.add(new ConsoleLogger()).build(null);
+	public static final Logger CONSOLE = Factory.add(new ConsoleLogger()).build().name("Console Logger");
 }

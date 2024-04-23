@@ -741,7 +741,7 @@ public abstract class Database extends Item<Database.Type>
 		public final String category() { return StringUtils.toLowerCase(Database.class); }
 	}
 	
-	protected Class<? extends Database.Type> defaultEntity() { return Database.Type.class; }
+	protected Class<? extends Database.Type> defaultTarget() { return Database.Type.class; }
 	protected Supplier<? extends Database.Type> defaultCreator() { return Database.Type::new; }
 	protected Class<? extends Database> category() { return Database.class; }
 	

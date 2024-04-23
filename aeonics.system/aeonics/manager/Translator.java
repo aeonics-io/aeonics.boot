@@ -11,6 +11,11 @@ import aeonics.data.Data;
 public abstract class Translator extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Translator.class; }
+	
+	/**
 	 * Sets the default language
 	 * @param language the ISO-639 (2 letter) language code
 	 */

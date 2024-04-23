@@ -29,6 +29,11 @@ import aeonics.util.StringUtils;
 public abstract class Scheduler extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Scheduler.class; }
+	
+	/**
 	 * A task that should be executed at regular interval. The recurrence is defined by a RFC-5545 compliant "RRULE" and "DTSART".
 	 */
 	public static abstract class Cron extends Item<Cron.Type>

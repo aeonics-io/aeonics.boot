@@ -14,6 +14,11 @@ import aeonics.manager.Executor.Task;
 public abstract class Snapshot extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Snapshot.class; }
+	
+	/**
 	 * Adds an event handler to react to the current snapshot phase.
 	 * Implementations may store elements in the provided data object that will be persisted at the end of the snapshot phase.
 	 * For isolation purposes, a new empty data object will be provided per plugin (java module scope).

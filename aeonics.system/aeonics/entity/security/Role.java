@@ -29,7 +29,7 @@ public class Role extends Item<Role.Type>
 		public final String category() { return StringUtils.toLowerCase(Role.class); }
 	}
 	
-	protected Class<? extends Role.Type> defaultEntity() { return Role.Type.class; }
+	protected Class<? extends Role.Type> defaultTarget() { return Role.Type.class; }
 	protected Supplier<? extends Role.Type> defaultCreator() { return Role.Type::new; }
 	protected Class<? extends Role> category() { return Role.class; }
 	

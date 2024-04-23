@@ -216,13 +216,13 @@ public abstract class Action extends Item<Action.Type>
 		public final String category() { return StringUtils.toLowerCase(Action.class); }
 	}
 	
-	protected Class<? extends Action.Type> defaultEntity() { return Action.Type.class; }
+	protected Class<? extends Action.Type> defaultTarget() { return Action.Type.class; }
 	protected Supplier<? extends Action.Type> defaultCreator() { return Action.Type::new; }
 	protected Class<? extends Action> category() { return Action.class; }
 	
 	public Action.Template template()
 	{
-		Action.Template t = new Action.Template(entity(), this.getClass())
+		Action.Template t = new Action.Template(target(), this.getClass())
 			.creator(creator())
 			.builder((data, instance) -> { Registry.add(instance); });
 		return (Action.Template) Factory.add(t);

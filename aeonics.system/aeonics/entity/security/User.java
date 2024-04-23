@@ -30,8 +30,8 @@ import aeonics.util.StringUtils;
  */
 public class User extends Item<User.Type>
 {
-	public static final User.Type ANONYMOUS = new User().template().build(Data.map().put("__internal", true).put("__id", "ANONYMOUS").put("name", "ANONYMOUS"));
-	public static final User.Type SYSTEM = new User().template().build(Data.map().put("__internal", true).put("__id", "SYSTEM").put("name", "SYSTEM"));
+	public static final User.Type ANONYMOUS = new User().template().build(Data.map().put("__internal", true).put("__id", "ANONYMOUS")).name("ANONYMOUS");
+	public static final User.Type SYSTEM = new User().template().build(Data.map().put("__internal", true).put("__id", "SYSTEM")).name("SYSTEM");
 	
 	/**
 	 * Superclass for all user entities.
@@ -50,7 +50,7 @@ public class User extends Item<User.Type>
 		public final String category() { return StringUtils.toLowerCase(User.class); }
 	}
 	
-	protected Class<? extends User.Type> defaultEntity() { return User.Type.class; }
+	protected Class<? extends User.Type> defaultTarget() { return User.Type.class; }
 	protected Supplier<? extends User.Type> defaultCreator() { return User.Type::new; }
 	protected Class<? extends User> category() { return User.class; }
 	

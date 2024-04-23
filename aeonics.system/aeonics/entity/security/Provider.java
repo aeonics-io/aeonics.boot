@@ -179,7 +179,7 @@ public abstract class Provider extends Item<Provider.Type>
 			}
 		}
 		
-		protected Class<? extends Local.Type> defaultEntity() { return Local.Type.class; }
+		protected Class<? extends Local.Type> defaultTarget() { return Local.Type.class; }
 		protected Supplier<? extends Local.Type> defaultCreator() { return Local.Type::new; }
 		
 		public Template<? extends Provider.Type> template()

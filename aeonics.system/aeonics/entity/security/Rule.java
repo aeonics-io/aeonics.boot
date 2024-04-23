@@ -54,7 +54,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends And.Type> defaultEntity() { return And.Type.class; }
+		protected Class<? extends And.Type> defaultTarget() { return And.Type.class; }
 		protected Supplier<? extends And.Type> defaultCreator() { return And.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -86,7 +86,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends Or.Type> defaultEntity() { return Or.Type.class; }
+		protected Class<? extends Or.Type> defaultTarget() { return Or.Type.class; }
 		protected Supplier<? extends Or.Type> defaultCreator() { return Or.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -121,7 +121,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends Xor.Type> defaultEntity() { return Xor.Type.class; }
+		protected Class<? extends Xor.Type> defaultTarget() { return Xor.Type.class; }
 		protected Supplier<? extends Xor.Type> defaultCreator() { return Xor.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -147,7 +147,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends MatchAll.Type> defaultEntity() { return MatchAll.Type.class; }
+		protected Class<? extends MatchAll.Type> defaultTarget() { return MatchAll.Type.class; }
 		protected Supplier<? extends MatchAll.Type> defaultCreator() { return MatchAll.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -169,7 +169,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends MatchNone.Type> defaultEntity() { return MatchNone.Type.class; }
+		protected Class<? extends MatchNone.Type> defaultTarget() { return MatchNone.Type.class; }
 		protected Supplier<? extends MatchNone.Type> defaultCreator() { return MatchNone.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -224,7 +224,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends MatchAttribute.Type> defaultEntity() { return MatchAttribute.Type.class; }
+		protected Class<? extends MatchAttribute.Type> defaultTarget() { return MatchAttribute.Type.class; }
 		protected Supplier<? extends MatchAttribute.Type> defaultCreator() { return MatchAttribute.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -258,7 +258,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends MatchContext.Type> defaultEntity() { return MatchContext.Type.class; }
+		protected Class<? extends MatchContext.Type> defaultTarget() { return MatchContext.Type.class; }
 		protected Supplier<? extends MatchContext.Type> defaultCreator() { return MatchContext.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -297,7 +297,7 @@ public abstract class Rule extends Item<Rule.Type>
 			}
 		}
 		
-		protected Class<? extends AskProviders.Type> defaultEntity() { return AskProviders.Type.class; }
+		protected Class<? extends AskProviders.Type> defaultTarget() { return AskProviders.Type.class; }
 		protected Supplier<? extends AskProviders.Type> defaultCreator() { return AskProviders.Type::new; }
 		
 		@SuppressWarnings("unchecked")

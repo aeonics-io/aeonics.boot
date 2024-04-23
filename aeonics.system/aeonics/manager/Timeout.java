@@ -12,6 +12,11 @@ import aeonics.util.Callback;
 public abstract class Timeout extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Timeout.class; }
+	
+	/**
 	 * This class englobes a target object to track and defines a {@link #delay()}.
 	 * The target object is kept as a weak reference.
 	 * 

@@ -43,6 +43,11 @@ import aeonics.util.Internal;
 public abstract class Lifecycle extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Lifecycle.class; }
+	
+	/**
 	 * The different application phases.
 	 */
 	public static enum Phase

@@ -22,7 +22,7 @@ public class Flow extends Action
 		}
 	}
 	
-	protected Class<? extends Flow.Type> defaultEntity() { return Flow.Type.class; }
+	protected Class<? extends Flow.Type> defaultTarget() { return Flow.Type.class; }
 	protected Supplier<? extends Flow.Type> defaultCreator() { return Flow.Type::new; }
 	protected Class<? extends Flow> category() { return Flow.class; }
 	

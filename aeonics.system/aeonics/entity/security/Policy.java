@@ -114,7 +114,7 @@ public abstract class Policy extends Item<Policy.Type>
 			}
 		}
 		
-		protected Class<? extends Allow.Type> defaultEntity() { return Allow.Type.class; }
+		protected Class<? extends Allow.Type> defaultTarget() { return Allow.Type.class; }
 		protected Supplier<? extends Allow.Type> defaultCreator() { return Allow.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -156,7 +156,7 @@ public abstract class Policy extends Item<Policy.Type>
 			}
 		}
 		
-		protected Class<? extends Deny.Type> defaultEntity() { return Deny.Type.class; }
+		protected Class<? extends Deny.Type> defaultTarget() { return Deny.Type.class; }
 		protected Supplier<? extends Deny.Type> defaultCreator() { return Deny.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -294,7 +294,7 @@ public abstract class Policy extends Item<Policy.Type>
 			}
 		}
 		
-		protected Class<? extends TargetedAllow.Type> defaultEntity() { return TargetedAllow.Type.class; }
+		protected Class<? extends TargetedAllow.Type> defaultTarget() { return TargetedAllow.Type.class; }
 		protected Supplier<? extends TargetedAllow.Type> defaultCreator() { return TargetedAllow.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -337,7 +337,7 @@ public abstract class Policy extends Item<Policy.Type>
 			}
 		}
 		
-		protected Class<? extends TargetedDeny.Type> defaultEntity() { return TargetedDeny.Type.class; }
+		protected Class<? extends TargetedDeny.Type> defaultTarget() { return TargetedDeny.Type.class; }
 		protected Supplier<? extends TargetedDeny.Type> defaultCreator() { return TargetedDeny.Type::new; }
 		
 		@SuppressWarnings("unchecked")

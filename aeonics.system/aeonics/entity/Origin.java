@@ -322,13 +322,13 @@ public abstract class Origin extends Item<Origin.Type>
 		public final String category() { return StringUtils.toLowerCase(Origin.class); }
 	}
 	
-	protected Class<? extends Origin.Type> defaultEntity() { return Origin.Type.class; }
+	protected Class<? extends Origin.Type> defaultTarget() { return Origin.Type.class; }
 	protected Supplier<? extends Origin.Type> defaultCreator() { return Origin.Type::new; }
 	protected Class<? extends Origin> category() { return Origin.class; }
 	
 	public Origin.Template template()
 	{
-		Origin.Template t = new Origin.Template(entity(), this.getClass())
+		Origin.Template t = new Origin.Template(target(), this.getClass())
 			.creator(creator())
 			.builder((data, instance) -> { Registry.add(instance); });
 		return (Origin.Template) Factory.add(t);

@@ -181,7 +181,7 @@ public class Factory<T extends Entity> implements Iterable<Template<T>>
 	{
 		if( template == null ) throw new IllegalArgumentException("Cannot register a null template");
 		if( !template.category().equals(category()) ) throw new IllegalArgumentException("Template category mismatch");
-		templates.put(template.type(), (Template<T>) template);
+		templates.put(StringUtils.toLowerCase(template.type()), (Template<T>) template);
 		return template;
 	}
 	

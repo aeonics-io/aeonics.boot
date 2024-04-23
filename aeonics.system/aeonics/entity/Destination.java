@@ -143,13 +143,13 @@ public abstract class Destination extends Item<Destination.Type>
 		public final String category() { return StringUtils.toLowerCase(Destination.class); }
 	}
 	
-	protected Class<? extends Destination.Type> defaultEntity() { return Destination.Type.class; }
+	protected Class<? extends Destination.Type> defaultTarget() { return Destination.Type.class; }
 	protected Supplier<? extends Destination.Type> defaultCreator() { return Destination.Type::new; }
 	protected Class<? extends Destination> category() { return Destination.class; }
 	
 	public Destination.Template template()
 	{
-		Destination.Template t = new Destination.Template(entity(), this.getClass())
+		Destination.Template t = new Destination.Template(target(), this.getClass())
 			.creator(creator())
 			.builder((data, instance) -> { Registry.add(instance); });
 		return (Destination.Template) Factory.add(t);

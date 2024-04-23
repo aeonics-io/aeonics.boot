@@ -57,6 +57,7 @@ public class Template<T extends Entity> implements Documented
 	 * The list of parameters
 	 */
 	private Map<String, Parameter> parameters = new HashMap<>();
+	
 	/**
 	 * Adds a parameter that the target entity expects.
 	 * @param <U> the template type
@@ -64,6 +65,7 @@ public class Template<T extends Entity> implements Documented
 	 * @return this
 	 */
 	public <U extends Template<T>> U add(Parameter parameter) { parameters.put(parameter.name(), parameter); return (U) this; }
+	
 	/**
 	 * Removes a parameter that the target entity expects.
 	 * @param <U> the template type
@@ -147,6 +149,7 @@ public class Template<T extends Entity> implements Documented
 	 * The list of relationships
 	 */
 	private Map<String, Relationship> relationships = new HashMap<>();
+	
 	/**
 	 * Adds a relationship for the target entity
 	 * @param <U> the template type
@@ -154,6 +157,7 @@ public class Template<T extends Entity> implements Documented
 	 * @return this
 	 */
 	public <U extends Template<T>> U add(Relationship relationship) { relationships.put(relationship.name(), relationship); return (U) this; }
+	
 	/**
 	 * Removes a relationship for the target entity
 	 * @param <U> the template type
@@ -166,11 +170,13 @@ public class Template<T extends Entity> implements Documented
 	 * The target entity implementation
 	 */
 	private Class<? extends T> target;
+	
 	/**
 	 * Returns the target entity implementation
 	 * @return the target entity implementation
 	 */
 	public Class<? extends T> target() { return target; }
+	
 	/**
 	 * Sets the target entity implementation
 	 * @param <U> the template type
@@ -183,12 +189,14 @@ public class Template<T extends Entity> implements Documented
 	 * The target entity category
 	 */
 	private String category;
+	
 	/**
 	 * Returns the target entity category
 	 * The entity category is always lower case.
 	 * @return the target entity category
 	 */
 	public String category() { return category; }
+	
 	/**
 	 * Sets the target entity category
 	 * The entity category is always lower case.
@@ -197,6 +205,7 @@ public class Template<T extends Entity> implements Documented
 	 * @return this
 	 */
 	public <U extends Template<T>> U category(String value) { category = StringUtils.toLowerCase(value); return (U) this; }
+	
 	/**
 	 * Sets the target entity category
 	 * The entity category is always lower case.
@@ -209,13 +218,15 @@ public class Template<T extends Entity> implements Documented
 	/**
 	 * The target entity type
 	 */
-	private String type;
+	private Class<? extends Item<? super T>> type = null;
+	
 	/**
 	 * Returns the target entity type
 	 * The entity type is always lower case.
 	 * @return the target entity type
 	 */
-	public String type() { return type; }
+	public Class<? extends Item<? super T>> type() { return type; }
+	
 	/**
 	 * Sets the target entity type
 	 * The entity type is always lower case.
@@ -223,15 +234,7 @@ public class Template<T extends Entity> implements Documented
 	 * @param value the target entity type
 	 * @return this
 	 */
-	public <U extends Template<T>> U type(String value) { type = StringUtils.toLowerCase(value); return (U) this; }
-	/**
-	 * Sets the target entity type
-	 * The entity type is always lower case.
-	 * @param <U> the template type
-	 * @param value the target entity type
-	 * @return this
-	 */
-	public <U extends Template<T>> U type(Class<? extends Item<? super T>> value) { type = StringUtils.toLowerCase(value); return (U) this; }
+	public <U extends Template<T>> U type(Class<? extends Item<? super T>> value) { type = value; return (U) this; }
 	
 	/**
 	 * Creates a new template for the specified target entity in the specified category.
@@ -243,7 +246,7 @@ public class Template<T extends Entity> implements Documented
 	 */
 	public Template(Class<? extends T> target, Class<? extends Item<? super T>> type, Class<? extends Item<? super T>> category)
 	{
-		this(target, StringUtils.toLowerCase(type), StringUtils.toLowerCase(category));
+		/*this(target, type, StringUtils.toLowerCase(category));
 	}
 	
 	/**
@@ -253,16 +256,12 @@ public class Template<T extends Entity> implements Documented
 	 * @param target the target entity type. It is the entity instance to create. It must match the {@link #creator(Supplier)} and be the same as (or a sybtype of) the type parameter.
 	 * @param type the entity supertype. It is the desired entity type as registered in the Factory. See {@link Factory#get(String)}.
 	 * @param category the entity category. It is the entity category as registered in the Factory and Registry. See {@link Factory#of(String)} and {@link Registry#of(String)}.
-	 */
-	public Template(Class<? extends T> target, String type, String category)
-	{
+	 * /
+	public Template(Class<? extends T> target, Class<? extends Item<? super T>> type, String category)
+	{*/
 		this.target = Objects.requireNonNull(target);
-		this.type = StringUtils.toLowerCase(type);
+		this.type = type;
 		this.category = StringUtils.toLowerCase(category);
-		
-		add(new Parameter("name")
-			.summary("The entity name.")
-			.description("The friendly name of this entity. The name may not be unique."));
 	}
 	
 	/**
@@ -276,11 +275,13 @@ public class Template<T extends Entity> implements Documented
 	 * The target entity summary
 	 */
 	private String summary = "";
+	
 	/**
 	 * Returns the target entity summary
 	 * @return the target entity summary
 	 */
 	public String summary() { return summary; }
+	
 	/**
 	 * Sets the target entity summary
 	 * @param <U> the template type
@@ -293,11 +294,13 @@ public class Template<T extends Entity> implements Documented
 	 * The target entity description
 	 */
 	private String description = "";
+	
 	/**
 	 * Returns the target entity description
 	 * @return the target entity description
 	 */
 	public String description() { return description; }
+	
 	/**
 	 * Sets the target entity description
 	 * @param <U> the template type
@@ -310,11 +313,13 @@ public class Template<T extends Entity> implements Documented
 	 * Whether or not parameter validation is enforced
 	 */
 	private boolean enforceParameterValidation = true;
+	
 	/**
 	 * Returns whether or not parameter validation is enforced
 	 * @return whether or not parameter validation is enforced
 	 */
 	public boolean enforceParameterValidation() { return enforceParameterValidation; }
+	
 	/**
 	 * Sets whether or not parameter validation is enforced
 	 * @param <U> the template type
@@ -327,6 +332,7 @@ public class Template<T extends Entity> implements Documented
 	 * The optional custom initializer
 	 */
 	private BiConsumer<Data, T> builder = null;
+	
 	/**
 	 * Sets an optional custom initializer that will be given the newly created entity instance and the user input. 
 	 * @param <U> the template type
@@ -373,14 +379,16 @@ public class Template<T extends Entity> implements Documented
 		T instance = creator.get();
 		if( !target().isInstance(instance) )
 			throw new RuntimeException("Entity instance does not match the target type");
-		instance.initialize(category(), type(), data.asString("__id"), internal);
+		instance.initialize(category(), StringUtils.toLowerCase(type()), data.asString("__id"), internal);
 		if( !instance.category().equals(category()) )
 			throw new RuntimeException("Entity category mismatch: " + instance.category() + " <> " + category());
-		if( !instance.type().equals(type()) )
+		if( !instance.type().equals(StringUtils.toLowerCase(type())) )
 			throw new RuntimeException("Entity type mismatch: " + instance.type() + " <> " + type());
 		
-		if( !data.containsKey("name"))
-			data.put("name", category() + "." + type() + "." + name() + "-" + instance.id());
+		if( !data.containsKey("__name") )
+			instance.name(StringUtils.toLowerCase(target()) + "-" + instance.id());
+		else
+			instance.name(data.asString("__name"));
 				
 		for( Parameter p : parameters.values() )
 		{
@@ -511,6 +519,11 @@ public class Template<T extends Entity> implements Documented
 		
 		return Documented.super.export()
 			.put("parameters", p)
-			.put("relations", r);
+			.put("relations", r)
+			.put("configs", r)
+			.put("category", category())
+			.put("type", StringUtils.toLowerCase(type()))
+			.put("target", StringUtils.toLowerCase(target()))
+			.put("enforceParameterValidation", enforceParameterValidation());
 	}
 }

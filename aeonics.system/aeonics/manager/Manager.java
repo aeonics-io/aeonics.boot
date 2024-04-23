@@ -125,6 +125,12 @@ public abstract class Manager<T extends Manager.Type> extends Item<T>
 		 * Hardcoded category to the {@link Manager} class
 		 */
 		public final String category() { return StringUtils.toLowerCase(Manager.class); }
+		
+		/**
+		 * Returns the type of manager that shall be used in {@link Manager#of(Class)} and to which this manager belongs.
+		 * @return the type of manager
+		 */
+		public abstract Class<? extends Manager.Type> manager();
 	}
 	
 	@SuppressWarnings("unchecked")

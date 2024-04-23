@@ -23,6 +23,11 @@ import aeonics.util.Tuple;
 public abstract class Config extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Config.class; }
+	
+	/**
 	 * Returns the normalized imploded parameter name based on the type and friendly name.
 	 * <p>The normalization process is:</p>
 	 * <pre>type.getName().toLowerCase().replace('_', '.') + ":" + name.toLowerCase().replace('_', '.');</pre>

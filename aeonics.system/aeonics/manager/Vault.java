@@ -13,6 +13,11 @@ import aeonics.data.Data;
 public abstract class Vault extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Vault.class; }
+	
+	/**
 	 * Returns the data associated with the specified name.
 	 * This is the same as calling {@link #get(String, String)} with a <code>null</code> key.
 	 * @param name the value to retrieve 

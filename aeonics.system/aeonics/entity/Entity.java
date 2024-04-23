@@ -84,23 +84,27 @@ public class Entity implements Exportable
 	 * The entity id.
 	 */
 	private String id;
+	
 	/**
 	 * Returns the unique entity id. The id is initialized when the entity is created.
 	 * @return the entity id
 	 */
 	public String id() { return id; }
+	
 	/**
 	 * Sets the unique entity id.
 	 * @param value the entity id
 	 * @hidden
 	 */
+	@SuppressWarnings("unchecked")
 	@Internal
-	public void id(String value) { id = value; }
+	public <T extends Entity> T id(String value) { id = value; return (T) this; }
 	
 	/**
 	 * The entity category.
 	 */
 	private String category;
+	
 	/**
 	 * Returns the category of this entity. This property should be the {@link StringUtils#toLowerCase(Class)} of the entity's category type.
 	 * It is used to register instances in the proper registry category.
@@ -114,6 +118,7 @@ public class Entity implements Exportable
 	 * The entity type.
 	 */
 	private String type;
+	
 	/**
 	 * Returns the type of this entity. This property should be the {@link StringUtils#toLowerCase(Class)} of the entity's supertype.
 	 * It is used by the snapshot system to find the proper factory to build instances of this class.
@@ -127,30 +132,39 @@ public class Entity implements Exportable
 	 * Whether or not this entity is internal to the system.
 	 */
 	private boolean internal = false;
+	
 	/**
 	 * Returns whether or not this entity is considered internal to the system. Internal entities are not serialized in case of a snapshot.
 	 * @return whether or not this entity is internal
 	 */
 	public boolean internal() { return internal; }
+	
 	/**
 	 * Sets whether or not this entity is considered internal to the system. Internal entities are not serialized in case of a snapshot.
 	 * @param value whether or not this entity is internal
 	 * @hidden
 	 */
+	@SuppressWarnings("unchecked")
 	@Internal
-	public void internal(boolean value) { internal = value; }
+	public <T extends Entity> T internal(boolean value) { internal = value; return (T) this; }
 	
 	/**
-	 * Returns this entity name parameter value
-	 * @return this entity name parameter value
+	 * The entity name
 	 */
-	public String name() { return valueOf("name").asString(); }
+	private String name = null;
 	
 	/**
-	 * Sets this entity name parameter value
-	 * @param value this entity name parameter value
+	 * Returns this entity name
+	 * @return this entity name
 	 */
-	public void name(String value) { valueOf("name", Data.of(value)); }
+	public String name() { return name; }
+	
+	/**
+	 * Sets this entity name
+	 * @param value this entity name
+	 */
+	@SuppressWarnings("unchecked")
+	public <T extends Entity> T name(String value) { name = value; return (T) this; }
 	
 	public boolean equals(Object other)
 	{

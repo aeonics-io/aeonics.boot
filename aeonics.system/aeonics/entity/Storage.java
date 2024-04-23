@@ -362,7 +362,7 @@ public abstract class Storage extends Item<Storage.Type>
 			}
 		}
 		
-		protected Class<? extends File.Type> defaultEntity() { return File.Type.class; }
+		protected Class<? extends File.Type> defaultTarget() { return File.Type.class; }
 		protected Supplier<? extends File.Type> defaultCreator() { return File.Type::new; }
 		
 		@SuppressWarnings("unchecked")
@@ -456,7 +456,7 @@ public abstract class Storage extends Item<Storage.Type>
 			}
 		}
 		
-		protected Class<? extends Memory.Type> defaultEntity() { return Memory.Type.class; }
+		protected Class<? extends Memory.Type> defaultTarget() { return Memory.Type.class; }
 		protected Supplier<? extends Memory.Type> defaultCreator() { return Memory.Type::new; }
 		
 		@SuppressWarnings("unchecked")

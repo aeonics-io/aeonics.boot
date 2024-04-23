@@ -23,17 +23,17 @@ import aeonics.entity.Registry;
  * <li>Implement the entity and template as static inner classes within the implementing class of Item.</li>
  * <li>Use public inner classes when you intend to allow subclassing.</li>
  * <li>Use private inner classes to restrict subclassing.</li>
- * <li>The template returned by {@link #template()} should create entities of the type returned by {@link #entity()}.</li>
+ * <li>The template returned by {@link #template()} should create entities of the type returned by {@link #target()}.</li>
  * </ul>
  *
  * <p>Example:</p>
  * <pre>
  * public class MyItem implements Item&lt;MyEntity&gt; {
  *     public static class MyEntity implements Entity { }
- *     public Class&lt;MyEntity&gt; entity() { return MyEntity.class; }
- *
- *     public static class MyTemplate implements Template&lt;MyEntity&gt; { }
- *     public Template&lt;MyEntity&gt; template() { return new MyTemplate(); }
+ *     
+ *     protected Class&lt;? extends MyEntity&gt; defaultTarget() { return MyEntity.class; }
+ *     protected Supplier&lt;? extends MyEntity&gt; defaultCreator() { return MyEntity::new; }
+ *     protected Class&lt;? extends MyItem&gt; category() { return MyItem.class; }
  * }
  * </pre>
  * 
@@ -79,7 +79,7 @@ public abstract class Item<T extends Entity>
 	 */
 	public Template<? extends T> template()
 	{
-		Template<? extends T> t = new Template<T>(entity(), (Class<? extends Item<? super T>>) this.getClass(), category())
+		Template<? extends T> t = new Template<T>(target(), type(), category())
 			.creator(creator())
 			.builder((data, instance) -> { Registry.add(instance); });
 		return Factory.add(t);
@@ -88,27 +88,53 @@ public abstract class Item<T extends Entity>
 	/**
 	 * The target entity type
 	 */
-	private Class<? extends T> entity = null;
+	private Class<? extends T> target = null;
 	
 	/**
 	 * Returns the target entity type
 	 * @return the target entity type
 	 */
-	public Class<? extends T> entity() { return entity == null ? defaultEntity() : entity; }
+	public Class<? extends T> target() { return target == null ? defaultTarget() : target; }
 	
 	/**
-	 * Sets the final entity type that shall be returned by the template.
-	 * @param type the entity type
+	 * Sets the final target entity type that shall be returned by the template.
+	 * @param type the target entity type
 	 * @return this
 	 */
-	public Item<T> entity(Class<? extends T> type) { this.entity = type; return this; }
+	public Item<T> target(Class<? extends T> type) { this.target = type; return this; }
 	
 	/**
 	 * Returns the default target entity type.
-	 * This method should be implemented by subclasses to specify the entity type.
+	 * This method should be implemented by subclasses to specify the target entity type.
 	 * @return the default target entity type
 	 */
-	protected abstract Class<? extends T> defaultEntity();
+	protected abstract Class<? extends T> defaultTarget();
+	
+	/**
+	 * The entity supertype
+	 */
+	private Class<? extends Item<? super T>> type = null;
+	
+	/**
+	 * Returns the entity supertype
+	 * @return the entity supertype
+	 */
+	public Class<? extends Item<? super T>> type() { return type == null ? defaultType() : type; }
+	
+	/**
+	 * Sets the entity supertype that shall be returned by the template.
+	 * @param type the entity supertype
+	 * @return this
+	 */
+	public Item<T> type(Class<? extends Item<? super T>> type) { this.type = type; return this; }
+	
+	/**
+	 * Returns the default entity supertype.
+	 * By default, this method returns the current class.
+	 * This method may be implemented by subclasses to specify the entity supertype.
+	 * @return the default entity supertype
+	 */
+	protected Class<? extends Item<? super T>> defaultType() { return (Class<? extends Item<? super T>>) this.getClass(); }
 	
 	/**
 	 * The target entity creator
@@ -154,7 +180,7 @@ public abstract class Item<T extends Entity>
 	{
 		return new Item<X>()
 		{
-			protected Class<? extends X> defaultEntity() { return target; }
+			protected Class<? extends X> defaultTarget() { return target; }
 			protected Supplier<? extends X> defaultCreator() { return creator; }
 			protected Class<? extends Item<? super X>> category() { return category; }
 		};

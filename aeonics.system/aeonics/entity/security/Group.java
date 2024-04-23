@@ -28,7 +28,7 @@ public class Group extends Item<Group.Type>
 		public final String category() { return StringUtils.toLowerCase(Group.class); }
 	}
 	
-	protected Class<? extends Group.Type> defaultEntity() { return Group.Type.class; }
+	protected Class<? extends Group.Type> defaultTarget() { return Group.Type.class; }
 	protected Supplier<? extends Group.Type> defaultCreator() { return Group.Type::new; }
 	protected Class<? extends Group> category() { return Group.class; }
 	

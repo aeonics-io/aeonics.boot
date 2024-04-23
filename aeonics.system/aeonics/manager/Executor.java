@@ -20,6 +20,11 @@ import aeonics.entity.Origin;
 public abstract class Executor extends Manager.Type
 {
 	/**
+	 * Hardcoded manager type
+	 */
+	public final Class<? extends Manager.Type> manager() { return Executor.class; }
+	
+	/**
 	 * Schedules the specified task to run in priority. 
 	 * There are no guarantees in terms of execution speed although it shall attempt to run before other tasks.
 	 * This method may block or not depending on the implementation. It may reject a task or enqueue it depending on specific conditions.
