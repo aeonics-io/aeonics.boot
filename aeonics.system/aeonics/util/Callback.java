@@ -6,10 +6,10 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 import aeonics.manager.Executor.Task;
 import aeonics.manager.Logger;
+import aeonics.entity.security.Functions.Consumer;
 import aeonics.manager.Executor;
 import aeonics.manager.Manager;
 
@@ -56,7 +56,7 @@ public class Callback<T>
 		 */
 		public Once(Consumer<U> t) { target = t; }
 		
-		public void accept(U value)
+		public void accept(U value) throws Throwable
 		{
 			if( !accepted.compareAndSet(false, true) ) return;
 			target.accept(value);

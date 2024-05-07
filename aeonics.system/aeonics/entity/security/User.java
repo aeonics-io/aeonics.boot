@@ -4,12 +4,14 @@ import java.util.function.Supplier;
 
 import aeonics.data.Data;
 import aeonics.entity.Entity;
+import aeonics.entity.Registry;
 import aeonics.manager.Security;
 import aeonics.template.Item;
 import aeonics.template.Parameter;
 import aeonics.template.Relationship;
 import aeonics.template.Template;
 import aeonics.util.StringUtils;
+import aeonics.util.Tuple;
 
 /**
  * This item plays a role in the definition of the {@link Security}.
@@ -48,6 +50,77 @@ public class User extends Item<User.Type>
 		 * Hardcoded category to the {@link User} class
 		 */
 		public final String category() { return StringUtils.toLowerCase(User.class); }
+		
+		/**
+		 * Checks if a user is a member of the specified group
+		 * @param group the group
+		 * @return true if the user is a member of the group
+		 */
+		public boolean isMemberOf(String group)
+		{
+			Group.Type g = Registry.of(Group.class).get(group);
+			if( g == null ) return false;
+			return isMemberOf(g);
+		}
+		
+		/**
+		 * Checks if a user is a member of the specified group
+		 * @param group the group
+		 * @return true if the user is a member of the group
+		 */
+		public boolean isMemberOf(Group.Type group)
+		{
+			if( group == null ) return false;
+			
+			for( Tuple<Entity, Data> g : relations("groups") )
+			{
+				if( group.equals(g) )
+					return true;
+			}
+			
+			return false;
+		}
+		
+		/**
+		 * Checks if a user has the specified role.
+		 * The verification is performed directly or via the user group memberships.
+		 * @param role the role
+		 * @return true if the user has the role
+		 */
+		public boolean hasRole(String role)
+		{
+			Role.Type r = Registry.of(Role.class).get(role);
+			if( r == null ) return false;
+			return hasRole(r);
+		}
+		
+		/**
+		 * Checks if a user has the specified role.
+		 * The verification is performed directly or via the user group memberships.
+		 * @param role the role
+		 * @return true if the user has the role
+		 */
+		public boolean hasRole(Role.Type role)
+		{
+			if( role == null ) return false;
+			
+			for( Tuple<Entity, Data> r : relations("roles") )
+			{
+				if( role.equals(r) )
+					return true;
+			}
+			
+			for( Tuple<Entity, Data> g : relations("groups") )
+			{
+				for( Tuple<Entity, Data> r : g.a.relations("roles") )
+				{
+					if( role.equals(r) )
+						return true;
+				}
+			}
+			
+			return false;
+		}
 	}
 	
 	protected Class<? extends User.Type> defaultTarget() { return User.Type.class; }

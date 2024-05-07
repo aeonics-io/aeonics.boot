@@ -48,8 +48,8 @@ import aeonics.util.Tuple;
  *     .build() // &lt;-- create an instance of the entity and register it in the registry
  *     
  *     // set the processing function
- *     .<Origin.Background>cast()
- *     .run(() -> { })
+ *     .&lt;Origin.Background&gt;cast()
+ *     .run(() -&gt; { })
  * </pre>
  * 
  * <p>If you need more control over the behavior such as private member variables or multiple

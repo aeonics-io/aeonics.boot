@@ -128,7 +128,7 @@ public class Parameter implements Documented
 	
 	/**
 	 * Returns the validator for this parameter.
-	 * <p>The default validator is checking the {@link Data#toString()} representation with
+	 * <p>The default validator is checking the <code>toString()</code> representation with
 	 * regard to the {@link #defaultValue()}, {@link #optional()}, {@link #min()}, {@link #max()} and {@link #rule()}.</p>
 	 * <p>If you need a custom validation, then you should set one using {@link #validator(Predicate)}.</p> 
 	 * @return the validator for this parameter

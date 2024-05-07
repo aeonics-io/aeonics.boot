@@ -27,10 +27,31 @@ import aeonics.manager.Network;
 public class Http
 {
 	/**
+	 * Represents an HTTP Error code with possibly a body response.
+	 */
+	public static class Error extends IllegalStateException
+	{
+		/**
+		 * The response code
+		 */
+		public int code = 500;
+		/**
+		 * The response body (may be null)
+		 */
+		public String body = null;
+		/**
+		 * Creates a new error
+		 * @param code the code
+		 * @param body the body
+		 */
+		public Error(int code, String body) { this.code = code; this.body = body; }
+	}
+	
+	/**
 	 * Fetches the specified resource using POST
 	 * @param url the url
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data post(String url) { return post(url, null, null, "POST"); }
 	
@@ -39,7 +60,7 @@ public class Http
 	 * @param url the url
 	 * @param body the content to send in key/value pairs
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data post(String url, Data body) { return post(url, body, null, "POST"); }
 	
@@ -49,7 +70,7 @@ public class Http
 	 * @param body the content to send in key/value pairs
 	 * @param headers the http request headers
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data post(String url, Data body, Data headers) { return post(url, body, headers, "POST"); }
 	
@@ -60,7 +81,7 @@ public class Http
 	 * @param headers the http request headers
 	 * @param method the http method
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data post(String url, Data body, Data headers, String method)
 	{
@@ -140,7 +161,7 @@ public class Http
 			{
 				try( InputStream response = connection.getErrorStream() )
 				{
-					throw new IllegalStateException(code + " " + (response == null ? "No-Content" : new String(response.readAllBytes(), StandardCharsets.ISO_8859_1)));
+					throw new Http.Error(code, (response == null ? null : new String(response.readAllBytes(), StandardCharsets.ISO_8859_1)));
 				}
 			}
 			else
@@ -164,7 +185,7 @@ public class Http
 	 * Fetches the specified resource using GET
 	 * @param url the url
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data get(String url) { return get(url, null, null, "GET"); }
 	
@@ -173,7 +194,7 @@ public class Http
 	 * @param url the url
 	 * @param queryString the content to append to the url in key/value pairs
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data get(String url, Data queryString) { return get(url, queryString, null, "GET"); }
 	
@@ -183,7 +204,7 @@ public class Http
 	 * @param queryString the content to append to the url in key/value pairs
 	 * @param headers the http request headers
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data get(String url, Data queryString, Data headers) { return get(url, queryString, headers, "GET"); }
 	
@@ -194,7 +215,7 @@ public class Http
 	 * @param headers the http request headers
 	 * @param method the http method
 	 * @return the response
-	 * @throws IllegalStateException if the remote endpoint returns an error (http code 400+)
+	 * @throws Http.Error if the remote endpoint returns an error (http code 400+)
 	 */
 	public static Data get(String url, Data queryString, Data headers, String method)
 	{
@@ -242,7 +263,7 @@ public class Http
 			{
 				try( InputStream response = connection.getErrorStream() )
 				{
-					throw new IllegalStateException(code + " " + (response == null ? "No-Content" : new String(response.readAllBytes(), StandardCharsets.ISO_8859_1)));
+					throw new Http.Error(code, (response == null ? null : new String(response.readAllBytes(), StandardCharsets.ISO_8859_1)));
 				}
 			}
 			else

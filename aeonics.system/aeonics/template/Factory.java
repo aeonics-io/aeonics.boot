@@ -44,6 +44,18 @@ public class Factory<T extends Entity> implements Iterable<Template<T>>
 	}
 	
 	/**
+	 * Fetches the template that can be used to create or modify the specified entity.
+	 * @param <U> The entity category
+	 * @param instance The entity category (should be or will be converted to lower case)
+	 * @return The factory containing all {@link Template} for the specified category
+	 */
+	public static <U extends Entity> Template<U> of(Entity instance)
+	{
+		Factory<?> f = of(instance.category());
+		return (Template<U>) f.get(instance.type());
+	}
+	
+	/**
 	 * Checks if the factory of the given entity category exists.
 	 * @param type The entity category (should be or will be converted to lower case)
 	 * @return true if the factory of the given entity category exists

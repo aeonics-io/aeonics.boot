@@ -265,6 +265,7 @@ public abstract class Policy extends Item<Policy.Type>
 	
 	/**
 	 * A policy that validates the rule to allow access for specific target users, roles or groups.
+	 * This policy should be used in a deny-by-default approach.
 	 */
 	public static class TargetedAllow extends TargetedPolicy
 	{
@@ -308,6 +309,7 @@ public abstract class Policy extends Item<Policy.Type>
 	
 	/**
 	 * A policy that validates the rule to deny access for specific target users, roles or groups.
+	 * This policy should be used in an allow-by-default approach.
 	 */
 	public static class TargetedDeny extends TargetedPolicy
 	{

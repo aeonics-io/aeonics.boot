@@ -43,7 +43,7 @@ import aeonics.util.StringUtils;
  *     .build() // &lt;-- create an instance of the entity and register it in the registry
  *     
  *     // set the processing function
- *     .connection(() -> { return new Database.PooledConnection(item, null); }); // &lt;-- the connection establishment function
+ *     .connection(() -&gt; { return new Database.PooledConnection(item, null); }); // &lt;-- the connection establishment function
  * </pre>
  * 
  * <p>If you need more control over the behavior such as private member variables or multiple

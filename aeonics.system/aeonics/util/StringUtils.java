@@ -132,15 +132,61 @@ public class StringUtils
 	 * @param pattern the matching rule
 	 * @return true if the subject matches the pattern
 	 */
-	public static boolean simplePathMatches(String pattern, String subject)
+	public static boolean simplePathMatches(String pattern, String subject) { return simplePathMatches(pattern, subject, defaultWordWildcards, defaultGlobalWildcards, defaultNegators, defaultWordDelimiters); }
+	
+	/**
+	 * Default word wildcards used by {@link #simplePathMatches(String, String)}: <code>+</code> and <code>*</code>.
+	 */
+	public final static char[] defaultWordWildcards = new char[] { '+', '*' };
+	/**
+	 * Default global wildcards used by {@link #simplePathMatches(String, String)}: <code>#</code>.
+	 */
+	public final static char[] defaultGlobalWildcards = new char[] { '#' };
+	/**
+	 * Default negators used by {@link #simplePathMatches(String, String)}: <code>!</code>.
+	 */
+	public final static char[] defaultNegators = new char[] { '!' };
+	/**
+	 * Default word delimiters used by {@link #simplePathMatches(String, String)}: <code>.</code> and <code>/</code>.
+	 */
+	public final static char[] defaultWordDelimiters = new char[] { '.', '/' };
+	
+	/**
+	 * Checks if the needle is in the haystack
+	 * @param haystack the haystack
+	 * @param needle the needle
+	 * @return true if the needle is in the haystack
+	 */
+	private static boolean inArray(char[] haystack, char needle) { for( char hay : haystack ) if( hay == needle ) return true; return false; }
+	
+	/**
+	 * Checks if the subject matches the pattern.
+	 * <p>The subject and pattern are sequence of possibly multiple words separated by a boundary character. The following rules apply:</p>
+	 * <ul>
+	 * <li>Both the subject and pattern are trimmed from leading and trailing word boundary or space characters.</li>
+	 * <li>In the pattern, if some characters follow a word wildcard, they are ignored until the next word. 
+	 * If some characters follow a global wildcard, they are ignored overall.
+	 * If multiple wildcard characters follow each other, they are ignored.</li>
+	 * <li>If any of the subject or pattern is null, then it is never a match</li>
+	 * <li>An empty word is valid except at the beginning or the end in which case they are trimmed.</li>
+	 * </ul>
+	 * @param subject the subject to match
+	 * @param pattern the matching rule
+	 * @param wordWildcards the list of characters that act as word wildcards
+	 * @param globalWildcards the list of characters that act as global wildcards
+	 * @param negators the list of characters that act as negators
+	 * @param wordDelimiters the list of characters that act as word delimiters
+	 * @return true if the subject matches the pattern
+	 */
+	public static boolean simplePathMatches(String pattern, String subject, char[] wordWildcards, char[] globalWildcards, char[] negators, char[] wordDelimiters)
 	{
 		int pattern_index = 0, subject_index = 0;
 		
 		// ====================
 		// 1. check if we should invert the pattern
 		boolean invert = false;
-		if( pattern != null && pattern.length() > 0 && pattern.charAt(0) == '!' ) { pattern_index = 1; invert = true; }
-		
+		if( pattern != null && pattern.length() > 0 && inArray(negators, pattern.charAt(0)) ) { pattern_index = 1; invert = true; }
+
 		// ====================
 		// 2. in case any of them are null or empty
 		if( pattern == null || subject == null ) return false;
@@ -154,13 +200,13 @@ public class StringUtils
 		for( ; pattern_index < pattern_size; pattern_index++ )
 		{
 			p = pattern.charAt(pattern_index);
-			if( p != '.' && p != '/' && p != ' ' )
+			if( !inArray(wordDelimiters, p) && p != ' ' )
 				break;
 		}
 		for( ; subject_index < subject_size; subject_index++ )
 		{
 			s = subject.charAt(subject_index);
-			if( s != '.' && s != '/' && s != ' ' )
+			if( !inArray(wordDelimiters, s) && s != ' ' )
 				break;
 		}
 		
@@ -169,13 +215,13 @@ public class StringUtils
 		for( ; pattern_index < pattern_size; pattern_size-- )
 		{
 			p = pattern.charAt(pattern_size-1);
-			if( p != '.' && p != '/' && p != ' ' )
+			if( !inArray(wordDelimiters, p) && p != ' ' )
 				break;
 		}
 		for( ; subject_index < subject_size; subject_size-- )
 		{
 			s = subject.charAt(subject_size-1);
-			if( s != '.' && s != '/' && s != ' ' )
+			if( !inArray(wordDelimiters, s) && s != ' ' )
 				break;
 		}
 		
@@ -191,23 +237,23 @@ public class StringUtils
 			
 			// ====================
 			// 6. pattern has global wildcard -> match
-			if( p == '#' ) return (invert ? false : true);
+			if( inArray(globalWildcards, p) ) return (invert ? false : true);
 			
 			// ====================
 			// 7. pattern has word wildcard -> skip subject word and remaining pattern if needed
-			if( p == '+' || p == '*' )
+			if( inArray(wordWildcards, p) )
 			{
 				for( ; pattern_index < pattern_size; pattern_index++ )
 				{
 					p = pattern.charAt(pattern_index);
-					if( p == '.' || p == '/' )
+					if( inArray(wordDelimiters, p) )
 						break;
-					if( p == '#' ) return (invert ? false : true);
+					if( inArray(globalWildcards, p) ) return (invert ? false : true);
 				}
 				for( ; subject_index < subject_size; subject_index++ )
 				{
 					s = subject.charAt(subject_index);
-					if( s == '.' || s == '/' )
+					if( inArray(wordDelimiters, s) )
 						break;
 				}
 				subject_index--; // because will be ++ in the for loop
@@ -216,9 +262,9 @@ public class StringUtils
 			
 			// ====================
 			// 8. check if both are at a word separator
-			if( p == '.' || p == '/' )
+			if( inArray(wordDelimiters, p) )
 			{
-				if( s != '.' && s != '/' ) return (invert ? true : false);
+				if( !inArray(wordDelimiters, s) ) return (invert ? true : false);
 				pattern_index++;
 				continue;
 			}
@@ -242,15 +288,15 @@ public class StringUtils
 			for( ; pattern_index < pattern_size; pattern_index++ )
 			{
 				p = pattern.charAt(pattern_index);
-				if( p == '#' ) return (invert ? false : true);
-				if( p == '+' || p == '*' )
+				if( inArray(globalWildcards, p) ) return (invert ? false : true);
+				if( inArray(wordWildcards, p) )
 				{
 					for( ; pattern_index < pattern_size; pattern_index++ )
 					{
 						p = pattern.charAt(pattern_index);
-						if( p == '.' || p == '/' )
+						if( inArray(wordDelimiters, p) )
 							break;
-						if( p == '#' ) return (invert ? false : true);
+						if( inArray(globalWildcards, p) ) return (invert ? false : true);
 					}
 					continue;
 				}
@@ -569,7 +615,7 @@ public class StringUtils
 	/**
 	 * Checks if the input string is composed only of lower case hexadecimal characters (a-f 0-9)
 	 * @param s the input string
-	 * @param maxLength the maximum length (<= 0 for unspecified)
+	 * @param maxLength the maximum length (&lt;= 0 for unspecified)
 	 * @return true if the string only contains lower case hexadecimal characters
 	 */
 	public static boolean isHexaLower(String s, int maxLength)
@@ -596,7 +642,7 @@ public class StringUtils
 	/**
 	 * Checks if the input string is composed only of upper case hexadecimal characters (A-F 0-9)
 	 * @param s the input string
-	 * @param maxLength the maximum length (<= 0 for unspecified)
+	 * @param maxLength the maximum length (&lt;= 0 for unspecified)
 	 * @return true if the string only contains upper case hexadecimal characters
 	 */
 	public static boolean isHexaUpper(String s, int maxLength)
@@ -623,7 +669,7 @@ public class StringUtils
 	/**
 	 * Checks if the input string is composed only of hexadecimal characters (a-f A-F 0-9)
 	 * @param s the input string
-	 * @param maxLength the maximum length (<= 0 for unspecified)
+	 * @param maxLength the maximum length (&lt;= 0 for unspecified)
 	 * @return true if the string only contains hexadecimal characters
 	 */
 	public static boolean isHexa(String s, int maxLength)

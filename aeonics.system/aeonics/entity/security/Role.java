@@ -18,6 +18,8 @@ import aeonics.util.StringUtils;
  */
 public class Role extends Item<Role.Type>
 {
+	public static final Role.Type SUPERADMIN = new Role().template().build(Data.map().put("__internal", true).put("__id", "SUPERADMIN")).name("SUPERADMIN");
+	
 	/**
 	 * Superclass for all role entities.
 	 */

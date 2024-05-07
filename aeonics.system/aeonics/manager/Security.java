@@ -184,7 +184,8 @@ public abstract class Security extends Manager.Type
 	
 	/**
 	 * Revokes the provided token
-	 * @param token the token to revoke, must not be null and must not be {@link User#SYSTEM} or {@link User#ANONYMOUS}
+	 * If the provided token is null, this method returns without doing anything.
+	 * @param token the token to revoke
 	 */
 	public abstract void revokeToken(Token token);
 	

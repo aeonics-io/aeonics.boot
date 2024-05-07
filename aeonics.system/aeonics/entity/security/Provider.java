@@ -1,5 +1,6 @@
 package aeonics.entity.security;
 
+import java.math.BigDecimal;
 import java.util.function.Supplier;
 
 import aeonics.data.Data;
@@ -8,6 +9,7 @@ import aeonics.entity.Registry;
 import aeonics.manager.Manager;
 import aeonics.manager.Security;
 import aeonics.manager.Vault;
+import aeonics.template.Factory;
 import aeonics.template.Item;
 import aeonics.template.Parameter;
 import aeonics.template.Template;
@@ -93,6 +95,25 @@ public abstract class Provider extends Item<Provider.Type>
 		public abstract User.Type authenticate(Data context);
 		
 		/**
+		 * Enable this provider for the specified existing user.
+		 * The user may be null in which case a new user should be created.
+		 * It is a good idea to synchronize this method to avoid side effects.
+		 * @param context the authentication credentials
+		 * @param existing the existing user to bind or null in case of a new user
+		 * @return null in case the operation failed, or the user (existing or new one) in case of success
+		 */
+		public abstract User.Type join(Data context, User.Type existing);
+		
+		/**
+		 * Disables this provider for the specified user.
+		 * This method should clear all data as if the user never joined this provider.
+		 * If the user is null or not joined, then ignore it.
+		 * It is a good idea to synchronize this method to avoid side effects.
+		 * @param user the user to unbind
+		 */
+		public abstract void leave(User.Type user);
+		
+		/**
 		 * Checks if the user passes the specified rule.
 		 * <p>This method may be called by a specific {@link Rule} that wants the explicit decision from the providers
 		 * (i.e. {@link Rule.AskProviders}).</p>
@@ -127,10 +148,6 @@ public abstract class Provider extends Item<Provider.Type>
 				.summary("Active")
 				.description("Whether or not this provider is active")
 				.defaultValue(Data.of(true)))
-			.add(new Parameter("automatic")
-				.summary("Automatic registration")
-				.description("Whether or not this provider should automatically register with the user on first connection.")
-				.defaultValue(Data.of(true)))
 			.builder((data, instance) -> 
 			{
 				if( instance instanceof Provider.Type )
@@ -154,7 +171,13 @@ public abstract class Provider extends Item<Provider.Type>
 	{
 		public static class Type extends Provider.Type
 		{
-			public boolean supports(String user) { return true; }
+			public boolean supports(String user)
+			{
+				User.Type u = Registry.of(User.class).get(user);
+				if( user == null ) return false;
+				Data priv = privateData(u);
+				return !priv.isEmpty();
+			}
 			
 			public User.Type authenticate(Data context)
 			{
@@ -163,19 +186,69 @@ public abstract class Provider extends Item<Provider.Type>
 				User.Type user = Registry.of(User.class).get(context.asString("username"));
 				if( user == null ) return null;
 				Data priv = privateData(user);
-				if( priv.isEmpty() && !valueOf("automatic").asBool() ) return null;
+				if( priv.isEmpty() ) return null;
 				
 				String hash = Manager.of(Security.class).hash(context.asString("password"), context.asString("username"));
-				if( priv.isEmpty() )	
-				{	
-					privateData(user, Data.map().put("password", hash));
-					return user;
-				}
-				else
+				if( hash.equals(priv.asString("password")) ) return user;
+				else return null;
+			}
+			
+			public synchronized User.Type join(Data context, User.Type existing)
+			{
+				if( context == null || !context.isMap() || !context.containsKey("username") || !context.containsKey("password") ) return null;
+				if( complexity(context.asString("password")) < valueOf("complexity").asLong() ) return null;
+				
+				// check for clash
+				if( existing == null )
 				{
-					if( hash.equals(priv.asString("password")) ) return user;
-					else return null;
+					User.Type user = Registry.of(User.class).get(context.asString("username"));
+					if( user != null ) existing = user;
 				}
+				
+				// create user if needed
+				if( existing == null )
+					existing = Factory.of(User.class).get(User.class).build().name(context.asString("username"));
+				
+				// already joined
+				Data priv = privateData(existing);
+				if( !priv.isEmpty() ) return existing;
+				
+				// hash the pass
+				String hash = Manager.of(Security.class).hash(context.asString("password"), existing.id());
+				privateData(existing, Data.map().put("password", hash));
+				
+				return existing;
+			}
+			
+			public synchronized void leave(User.Type user)
+			{
+				if( user == null ) return;
+				privateData(user, null);
+			}
+			
+			private long complexity(String password)
+			{
+				boolean lower = false;
+				boolean upper = false;
+				boolean digit = false;
+				boolean symbol = false;
+				for( char c : password.toCharArray() )
+				{
+					if( c >= 'a' && c <= 'z' ) lower = true;
+					else if( c >= 'A' && c <= 'Z' ) upper = true;
+					else if( c >= '0' && c <= '9' ) digit = true;
+					else if( !symbol ) symbol = true;
+				}
+				int base = 0 
+					+ (lower ? 26 : 0)
+					+ (upper ? 26 : 0)
+					+ (digit ? 10 : 0)
+					+ (symbol ? 8 : 0);
+				
+				BigDecimal complexity = BigDecimal.valueOf(base).pow(password.length());
+				
+				try { return complexity.longValueExact(); }
+				catch(Exception e) { return Long.MAX_VALUE; }
 			}
 		}
 		
@@ -187,6 +260,11 @@ public abstract class Provider extends Item<Provider.Type>
 			return super.template()
 				.summary("Local identity provider")
 				.description("This identity provider uses a password authentication scheme. The context data should contain the 'username' and 'password' properties.")
+				.add(new Parameter("complexity")
+					.summary("Password policy complexity")
+					.description("Enforce the password complexity to be above the specified threshold of possible combinations.")
+					.defaultValue(Data.of(10_000_000_000_000_000L))
+					)
 				;
 		}
 	}

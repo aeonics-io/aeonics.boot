@@ -93,7 +93,9 @@ public class Entity implements Exportable
 	
 	/**
 	 * Sets the unique entity id.
+	 * @param <T> this
 	 * @param value the entity id
+	 * @return this
 	 * @hidden
 	 */
 	@SuppressWarnings("unchecked")
@@ -141,7 +143,9 @@ public class Entity implements Exportable
 	
 	/**
 	 * Sets whether or not this entity is considered internal to the system. Internal entities are not serialized in case of a snapshot.
+	 * @param <T> this
 	 * @param value whether or not this entity is internal
+	 * @return this
 	 * @hidden
 	 */
 	@SuppressWarnings("unchecked")
@@ -160,8 +164,10 @@ public class Entity implements Exportable
 	public String name() { return name; }
 	
 	/**
-	 * Sets this entity name
+	 * Sets this entity name.
+	 * @param <T> this
 	 * @param value this entity name
+	 * @return this
 	 */
 	@SuppressWarnings("unchecked")
 	public <T extends Entity> T name(String value) { name = value; return (T) this; }
@@ -365,7 +371,7 @@ public class Entity implements Exportable
 	/**
 	 * This method is a callback function that will be called by the {@link Config} manager when the configured value changes.
 	 * The registration is usually performed by the {@link Template} that creates new instance of entities, but it can also
-	 * be done manually using the {@link Config#watch(String, Consumer)} method.
+	 * be done manually using the {@link Config#watch(String, aeonics.entity.security.Functions.BiConsumer)} method.
 	 * The default implementation of this method does nothing and shall be overridden to add support for dynamic changes.
 	 * @param key the config key
 	 * @param value the new value

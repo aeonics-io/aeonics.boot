@@ -60,7 +60,6 @@ public abstract class Rule extends Item<Rule.Type>
 		@SuppressWarnings("unchecked")
 		public Template<? extends And.Type> template()
 		{
-			
 			return (Template<And.Type>) super.template()
 				.summary("AND")
 				.description("Match multiple rules with the AND conditional logic. That is, the rule matches only if all related rules also match.")
@@ -68,6 +67,35 @@ public abstract class Rule extends Item<Rule.Type>
 					.category(Rule.class)
 					.summary("Rules")
 					.description("Other rules to match"));
+		}
+	}
+	
+	public static class Not extends Rule
+	{
+		public static class Type extends Rule.Type
+		{
+			public boolean test(User.Type user, Data data)
+			{
+				for( Tuple<Entity, Data> rule : relations("rule") )
+					return !((Rule.Type)rule.a).test(user, data);
+				return true;
+			}
+		}
+		
+		protected Class<? extends Not.Type> defaultTarget() { return Not.Type.class; }
+		protected Supplier<? extends Not.Type> defaultCreator() { return Not.Type::new; }
+		
+		@SuppressWarnings("unchecked")
+		public Template<? extends Not.Type> template()
+		{
+			return (Template<Not.Type>) super.template()
+				.summary("NOT")
+				.description("Inverts the related rule.")
+				.add(new Relationship("rule")
+					.category(Rule.class)
+					.summary("Rule")
+					.description("Other rules to invert")
+					.max(1));
 		}
 	}
 	
@@ -254,7 +282,10 @@ public abstract class Rule extends Item<Rule.Type>
 				String property = valueOf("property").asString();
 				Data value = valueOf("value");
 				
-				return data.getNested(property).equals(value);
+				if( valueOf("wildcard").asBool() )
+					return StringUtils.simplePathMatches(value.asString(), data.getNested(property).asString());
+				else
+					return data.getNested(property).equals(value);
 			}
 		}
 		
@@ -273,6 +304,10 @@ public abstract class Rule extends Item<Rule.Type>
 				.add(new Parameter("value")
 					.summary("Expected value")
 					.description("The expected value of the context property to match"))
+				.add(new Parameter("wildcard")
+					.summary("Wildcard pattern")
+					.description("Whether or not the value should be applied using the wildcard path logic.")
+					.rule(Parameter.BOOLEAN))
 				;
 		}
 	}
@@ -307,6 +342,99 @@ public abstract class Rule extends Item<Rule.Type>
 				.summary("Ask providers")
 				.description("Delegates the decision to all identity providers that support the user. The rule will pass only if all applicable providers allow it.")
 				;
+		}
+	}
+	
+	public static class Group extends Rule
+	{
+		public static class Type extends Rule.Type
+		{
+			public boolean test(User.Type user, Data data)
+			{
+				try
+				{
+					String pattern = valueOf("group").asString();
+					for( Tuple<Entity, Data> group : user.relations("groups") )
+					{
+						if( group.a.id().equals(pattern) ||
+							StringUtils.simplePathMatches(pattern, group.a.name()) )
+							return true;
+					}
+					
+					return false;
+				}
+				catch(Exception e)
+				{
+					return false;
+				}
+			}
+		}
+		
+		protected Class<? extends Group.Type> defaultTarget() { return Group.Type.class; }
+		protected Supplier<? extends Group.Type> defaultCreator() { return Group.Type::new; }
+		
+		@SuppressWarnings("unchecked")
+		public Template<? extends Group.Type> template()
+		{
+			return (Template<Group.Type>) super.template()
+				.summary("User group")
+				.description("Checks if the user is a member of the specified group.")
+				.add(new Parameter("group")
+					.summary("Group name or id")
+					.description("The group name or id to match. This property can include a wildcard pattern in case of the group name.")
+					);
+		}
+	}
+	
+	public static class Role extends Rule
+	{
+		public static class Type extends Rule.Type
+		{
+			public boolean test(User.Type user, Data data)
+			{
+				try
+				{
+					String pattern = valueOf("role").asString();
+					for( Tuple<Entity, Data> role : user.relations("roles") )
+					{
+						if( role.a.id().equals(pattern) ||
+							StringUtils.simplePathMatches(pattern, role.a.name()) )
+							return true;
+					}
+					
+					// inherited roles via group membership 
+					for( Tuple<Entity, Data> group : user.relations("groups") )
+					{
+						for( Tuple<Entity, Data> role : group.a.relations("roles") )
+						{
+							if( role.a.id().equals(pattern) ||
+								StringUtils.simplePathMatches(pattern, role.a.name()) )
+								return true;
+						}
+					}
+					
+					return false;
+				}
+				catch(Exception e)
+				{
+					return false;
+				}
+			}
+		}
+		
+		protected Class<? extends Role.Type> defaultTarget() { return Role.Type.class; }
+		protected Supplier<? extends Role.Type> defaultCreator() { return Role.Type::new; }
+		
+		@SuppressWarnings("unchecked")
+		public Template<? extends Role.Type> template()
+		{
+			return (Template<Role.Type>) super.template()
+				.summary("User role")
+				.description("Checks if the user has the specified role.")
+				.add(new Parameter("role")
+					.summary("Role name or id")
+					.description("The role name or id to match. This property can include a wildcard pattern in case of the role name.")
+					);
 		}
 	}
 }

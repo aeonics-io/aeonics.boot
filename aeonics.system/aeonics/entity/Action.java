@@ -35,7 +35,7 @@ import aeonics.util.StringUtils;
  *     .build() // &lt;-- create an instance of the entity and register it in the registry
  *     
  *     // set the processing function
- *     .process((message, input, outputs) -> null); // &lt;-- the process logic
+ *     .process((message, input, outputs) -&gt; null); // &lt;-- the process logic
  * </pre>
  * 
  * <p>If you need more control over the behavior such as private member variables or multiple

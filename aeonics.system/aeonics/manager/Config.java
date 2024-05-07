@@ -2,10 +2,10 @@ package aeonics.manager;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Consumer;
 
 import aeonics.data.Data;
 import aeonics.entity.Entity;
+import aeonics.entity.security.Functions.BiConsumer;
 import aeonics.template.Parameter;
 import aeonics.util.StringUtils;
 import aeonics.util.Tuple;
@@ -13,7 +13,7 @@ import aeonics.util.Tuple;
 /**
  * Manages common configuration parameters for all entity instances.
  * The configuration parameters are typically grouped by entity type.
- * Entities have the possibility to {@link #watch(String, String, Consumer)} a specified value and
+ * Entities have the possibility to {@link #watch(String, String, BiConsumer)} a specified value and
  * be notified when the value changes.
  * 
  * <p>The official parameter name is based on a category linked to a class type and a final friendly name.
@@ -52,7 +52,6 @@ public abstract class Config extends Manager.Type
 	/**
 	 * Returns the normalized imploded parameter name based on the normalized exploded name.
 	 * @see #implodeName(Class, String)
-	 * @param type the parameter type
 	 * @param name the parameter friendly name
 	 * @return the normalized parameter name
 	 */
@@ -80,14 +79,16 @@ public abstract class Config extends Manager.Type
 	}
 	
 	/**
-	 * Declares a new common configuration parameter for the target entity type
+	 * Declares a new common configuration parameter for the target entity type.
+	 * Redeclaring an existing parameter does not change the current value, only the definition.
 	 * @param type the entity type (should be or will be converted to lower case).
 	 * @param parameter the parameter definition
 	 */
 	public abstract void declare(String type, Parameter parameter);
 	
 	/**
-	 * Declares a new common configuration parameter for the target entity type
+	 * Declares a new common configuration parameter for the target entity type.
+	 * Redeclaring an existing parameter does not change the current value, only the definition.
 	 * @param type the entity type
 	 * @param parameter the parameter definition
 	 */
@@ -294,7 +295,7 @@ public abstract class Config extends Manager.Type
 	 * @param key the parameter name with at least two components separated by a '.' or a '_'
 	 * @param callback the callback function, it will receive a {@link Tuple} with the full config key and the value
 	 */
-	public void watch(String key, Consumer<Tuple<String, Data>> callback)
+	public void watch(String key, BiConsumer<String, Data> callback)
 	{
 		if( key == null || key.isBlank() ) return;
 		
@@ -309,7 +310,7 @@ public abstract class Config extends Manager.Type
 	 * @param name the name of the configuration parameter (should be or will be converted to lower case)
 	 * @param callback the callback function, it will receive a {@link Tuple} with the full config key and the value
 	 */
-	public void watch(Class<?> type, String name, Consumer<Tuple<String, Data>> callback)
+	public void watch(Class<?> type, String name, BiConsumer<String, Data> callback)
 	{
 		watch(StringUtils.toLowerCase(type), name, callback);
 	}
@@ -320,7 +321,7 @@ public abstract class Config extends Manager.Type
 	 * @param name the name of the configuration parameter (should be or will be converted to lower case)
 	 * @param callback the callback function, it will receive a {@link Tuple} with the full config key and the value
 	 */
-	public void watch(Entity entity, String name, Consumer<Tuple<String, Data>> callback)
+	public void watch(Entity entity, String name, BiConsumer<String, Data> callback)
 	{
 		watch(entity.type(), name, callback);
 	}
@@ -331,7 +332,7 @@ public abstract class Config extends Manager.Type
 	 * @param name the name of the configuration parameter (should be or will be converted to lower case)
 	 * @param callback the callback function, it will receive a {@link Tuple} with the full config key and the value
 	 */
-	public abstract void watch(String type, String name, Consumer<Tuple<String, Data>> callback);
+	public abstract void watch(String type, String name, BiConsumer<String, Data> callback);
 	
 	/**
 	 * Returns all the values for all the parameters of the given entity type.

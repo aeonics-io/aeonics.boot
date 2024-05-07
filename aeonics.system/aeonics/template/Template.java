@@ -135,7 +135,6 @@ public class Template<T extends Entity> implements Documented
 	/**
 	 * Registers the specified existing configuration parameter.
 	 * @param <U> the template type
-	 * @param type the parameter category
 	 * @param name the parameter name
 	 * @return this
 	 */
@@ -425,7 +424,7 @@ public class Template<T extends Entity> implements Documented
 		{
 			Config configManager = Manager.of(Config.class);
 			for( String config : configs )
-				configManager.watch(config, (c) -> instance.config(c.a, c.b));
+				configManager.watch(config, (key, value) -> instance.config(key, value));
 		}
 		
 		if( builder != null )
