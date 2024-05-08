@@ -5,10 +5,10 @@ import java.util.Map;
 
 import aeonics.data.Data;
 import aeonics.entity.Entity;
-import aeonics.entity.security.Functions.BiConsumer;
 import aeonics.template.Parameter;
 import aeonics.util.StringUtils;
 import aeonics.util.Tuple;
+import aeonics.util.Functions.BiConsumer;
 
 /**
  * Manages common configuration parameters for all entity instances.

@@ -307,6 +307,21 @@ public class Entity implements Exportable
 	/**
 	 * Adds a relation to the provided entity
 	 * @param relationship the relationship name
+	 * @param entity the related entity name or id
+	 * @return this for chaining
+	 * @throws IllegalArgumentException if the relationship does not exist, or the provided entity does not match the relation type, or the relationship requires some parameters
+	 * @throws RuntimeException if the maximum number of relations is reached
+	 */
+	public Entity addRelation(String relationship, String entity)
+	{
+		Tuple<List<Data>, Relationship> r = relationships.get(relationship);
+		if( r == null ) throw new IllegalArgumentException("Invalid relationship name");
+		return addRelation(relationship, Registry.of(StringUtils.toLowerCase(r.b.category())).get(entity), null);
+	}
+	
+	/**
+	 * Adds a relation to the provided entity
+	 * @param relationship the relationship name
 	 * @param entity the related entity
 	 * @param parameters the relationship parameters as a data object
 	 * @return this for chaining
@@ -315,6 +330,7 @@ public class Entity implements Exportable
 	 */
 	public Entity addRelation(String relationship, Entity entity, Data parameters)
 	{
+		if( entity == null ) throw new IllegalArgumentException("Invalid entity");
 		Tuple<List<Data>, Relationship> r = relationships.get(relationship);
 		if( r == null ) throw new IllegalArgumentException("Invalid relationship name");
 		if( !StringUtils.toLowerCase(r.b.category()).equals(entity.category()) ) throw new IllegalArgumentException("Entity category mismatch");
@@ -382,6 +398,7 @@ public class Entity implements Exportable
 	{
 		Data d = Data.map()
 			.put("__id", id())
+			.put("__name", name())
 			.put("__internal", internal())
 			.put("__category", category())
 			.put("__type", type())

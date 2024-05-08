@@ -85,6 +85,8 @@ public class Http
 	 */
 	public static Data post(String url, Data body, Data headers, String method)
 	{
+		HttpURLConnection connection = null;
+		
 		try
 		{
 			if( url == null || url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://")) )
@@ -96,7 +98,7 @@ public class Http
 			
 			HttpURLConnection.setFollowRedirects(true);
 			URL u = new URL(url);
-			HttpURLConnection connection = (HttpURLConnection)u.openConnection();
+			connection = (HttpURLConnection)u.openConnection();
 			connection.setRequestMethod(method);
 			connection.setDoOutput(true);
 			
@@ -108,6 +110,7 @@ public class Http
 			
 			for( Map.Entry<String, Data> h : headers.entrySet() )
 				connection.setRequestProperty(h.getKey(), h.getValue().asString());
+			connection.setRequestProperty("Connection", "close");
 			
 			ByteArrayOutputStream content = new ByteArrayOutputStream();
 			switch(headers.asString("Content-Type") )
@@ -179,6 +182,11 @@ public class Http
 		{
 			throw new RuntimeException(e);
 		}
+		finally
+		{
+			if( connection != null )
+				connection.disconnect();
+		}
 	}
 	
 	/**
@@ -219,6 +227,8 @@ public class Http
 	 */
 	public static Data get(String url, Data queryString, Data headers, String method)
 	{
+		HttpURLConnection connection = null;
+		
 		try
 		{
 			if( url == null || url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://")) )
@@ -246,7 +256,8 @@ public class Http
 			
 			HttpURLConnection.setFollowRedirects(true);
 			URL u = new URL(url + (url.indexOf('?') > 0 ? "&" : "?") + query.toString());
-			HttpURLConnection connection = (HttpURLConnection)u.openConnection();
+
+			connection = (HttpURLConnection)u.openConnection();
 			connection.setRequestMethod(method);
 			
 			if( connection instanceof HttpsURLConnection )
@@ -257,6 +268,7 @@ public class Http
 			
 			for( Map.Entry<String, Data> h : headers.entrySet() )
 				connection.setRequestProperty(h.getKey(), h.getValue().asString());
+			connection.setRequestProperty("Connection", "close");
 			
 			int code = connection.getResponseCode();
 			if( code < 0 || code >= 400 )
@@ -280,6 +292,11 @@ public class Http
 		catch(Exception e)
 		{
 			throw new RuntimeException(e);
+		}
+		finally
+		{
+			if( connection != null )
+				connection.disconnect();
 		}
 	}
 }

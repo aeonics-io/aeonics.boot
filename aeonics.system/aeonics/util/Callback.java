@@ -8,8 +8,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import aeonics.manager.Executor.Task;
+import aeonics.util.Functions.Consumer;
 import aeonics.manager.Logger;
-import aeonics.entity.security.Functions.Consumer;
 import aeonics.manager.Executor;
 import aeonics.manager.Manager;
 

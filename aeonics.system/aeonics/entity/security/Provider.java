@@ -60,8 +60,9 @@ public abstract class Provider extends Item<Provider.Type>
 		/**
 		 * Sets or removes private data related to the provided user.
 		 * If the provided data is <code>null</code> then the private data is removed entirely.
+		 * The input data <b>must</b> be a map object.
 		 * @param user the target user
-		 * @param data the private data related to the provided user, or null to remove the related data
+		 * @param data the private data related to the provided user as a map object, or null to remove the related data
 		 */
 		protected final void privateData(User.Type user, Data data)
 		{
@@ -163,10 +164,27 @@ public abstract class Provider extends Item<Provider.Type>
 	
 	// =========================================
 	//
-	// LOCAL USERNAME / PASSWORD
+	// REMOTE PROVIDER
 	//
 	// =========================================
 	
+	public static abstract class Remote extends Provider.Type
+	{
+		public abstract String loginPageRedirectUrl();
+		
+		public Data export()
+		{
+			return super.export()
+				.put("login_redirect", loginPageRedirectUrl());
+		}
+	}
+	
+	// =========================================
+	//
+	// LOCAL USERNAME / PASSWORD
+	//
+	// =========================================
+		
 	public static class Local extends Provider
 	{
 		public static class Type extends Provider.Type

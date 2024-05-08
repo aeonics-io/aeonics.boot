@@ -117,7 +117,7 @@ public class Registry<T extends Entity> implements Iterable<T>, Exportable
 		
 		// search by name : much slower
 		for( T e : entities.values() )
-			if( e != null && e.valueOf("name").equals(id) )
+			if( e != null && id.equals(e.name()) )
 				return (U) e;
 		return null;
 	}
@@ -169,7 +169,7 @@ public class Registry<T extends Entity> implements Iterable<T>, Exportable
 		// search by name : much slower
 		for( T e : entities.values() )
 		{
-			if( e != null && e.valueOf("name").equals(id) )
+			if( e != null && id.equals(e.name()) )
 			{
 				entities.remove(e.id());
 				return closeIfCloseable((U) e);

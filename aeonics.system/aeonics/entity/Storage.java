@@ -166,7 +166,14 @@ public abstract class Storage extends Item<Storage.Type>
 		 * @param path the full path
 		 * @return true if this path exists
 		 */
-		abstract public boolean contains(String path);
+		abstract public boolean containsEntry(String path);
+		
+		/**
+		 * Returns whether or not the specified path exists and is not a final entry (aka: a directory)
+		 * @param path the full path
+		 * @return true if this path exists
+		 */
+		abstract public boolean containsPath(String path);
 		
 		/**
 		 * Removes all entries that match the provided path. If the path targets a parent entry (a directory),
@@ -268,10 +275,16 @@ public abstract class Storage extends Item<Storage.Type>
 				catch(Exception e) { throw new RuntimeException(e); }
 			}
 
-			public boolean contains(String path)
+			public boolean containsEntry(String path)
 			{
 				Path p = path(path);
 				return Files.isRegularFile(p);
+			}
+			
+			public boolean containsPath(String path)
+			{
+				Path p = path(path);
+				return Files.isDirectory(p);
 			}
 
 			public void remove(String path)
@@ -399,9 +412,18 @@ public abstract class Storage extends Item<Storage.Type>
 				return store.get(normalize(path));
 			}
 			
-			public boolean contains(String path)
+			public boolean containsEntry(String path)
 			{
 				return store.containsKey(normalize(path));
+			}
+			
+			public boolean containsPath(String path)
+			{
+				path = normalize(path) + "/";
+				for( String p : store.keySet() )
+					if( p.startsWith(path) )
+						return true;
+				return false;
 			}
 			
 			public Collection<String> list(String path)

@@ -1,4 +1,4 @@
-package aeonics.entity.security;
+package aeonics.util;
 
 /**
  * This collection of classes are extensions to the default <code>java.util.function</code> package.
