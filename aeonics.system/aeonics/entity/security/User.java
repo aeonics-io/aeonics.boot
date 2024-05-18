@@ -74,7 +74,7 @@ public class User extends Item<User.Type>
 			
 			for( Tuple<Entity, Data> g : relations("groups") )
 			{
-				if( group.equals(g) )
+				if( group.equals(g.a) )
 					return true;
 			}
 			
@@ -106,7 +106,7 @@ public class User extends Item<User.Type>
 			
 			for( Tuple<Entity, Data> r : relations("roles") )
 			{
-				if( role.equals(r) )
+				if( role.equals(r.a) )
 					return true;
 			}
 			
@@ -114,7 +114,7 @@ public class User extends Item<User.Type>
 			{
 				for( Tuple<Entity, Data> r : g.a.relations("roles") )
 				{
-					if( role.equals(r) )
+					if( role.equals(r.a) )
 						return true;
 				}
 			}

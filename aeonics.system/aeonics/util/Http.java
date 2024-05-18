@@ -159,6 +159,7 @@ public class Http
 			{
 				output.write(content.toByteArray());
 			}
+			
 			int code = connection.getResponseCode();
 			if( code < 0 || code >= 400 )
 			{

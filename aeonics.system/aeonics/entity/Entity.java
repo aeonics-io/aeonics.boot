@@ -172,6 +172,12 @@ public class Entity implements Exportable
 	@SuppressWarnings("unchecked")
 	public <T extends Entity> T name(String value) { name = value; return (T) this; }
 	
+	/**
+	 * Checks if two entities are equal.
+	 * <p>Entities are considered equal if their {@link #category} and {@link #id()} match.</p>
+	 * @param other the entity to compare
+	 * @return true if the entities are equal
+	 */
 	public boolean equals(Object other)
 	{
 		if( !(other instanceof Entity) ) return false;

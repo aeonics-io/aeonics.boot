@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import aeonics.data.Data;
 import aeonics.entity.Entity;
 import aeonics.entity.Registry;
+import aeonics.manager.Logger;
 import aeonics.manager.Manager;
 import aeonics.manager.Security;
 import aeonics.manager.Vault;
@@ -200,13 +201,14 @@ public abstract class Provider extends Item<Provider.Type>
 			public User.Type authenticate(Data context)
 			{
 				if( context == null || !context.isMap() || !context.containsKey("username") || !context.containsKey("password") ) return null;
-				
 				User.Type user = Registry.of(User.class).get(context.asString("username"));
+
 				if( user == null ) return null;
 				Data priv = privateData(user);
+
 				if( priv.isEmpty() ) return null;
 				
-				String hash = Manager.of(Security.class).hash(context.asString("password"), context.asString("username"));
+				String hash = Manager.of(Security.class).hash(context.asString("password"), priv.asString("salt"));
 				if( hash.equals(priv.asString("password")) ) return user;
 				else return null;
 			}
@@ -214,8 +216,13 @@ public abstract class Provider extends Item<Provider.Type>
 			public synchronized User.Type join(Data context, User.Type existing)
 			{
 				if( context == null || !context.isMap() || !context.containsKey("username") || !context.containsKey("password") ) return null;
-				if( complexity(context.asString("password")) < valueOf("complexity").asLong() ) return null;
-				
+				long complexity = complexity(context.asString("password"));
+				if( complexity < valueOf("complexity").asLong() )
+				{
+					Manager.of(Logger.class).warning(this.getClass(), "Password complexity requirement not met");
+					return null;
+				}
+
 				// check for clash
 				if( existing == null )
 				{
@@ -226,14 +233,15 @@ public abstract class Provider extends Item<Provider.Type>
 				// create user if needed
 				if( existing == null )
 					existing = Factory.of(User.class).get(User.class).build().name(context.asString("username"));
-				
+
 				// already joined
 				Data priv = privateData(existing);
 				if( !priv.isEmpty() ) return existing;
+				priv = Data.map().put("salt", Manager.of(Security.class).randomHash());
 				
 				// hash the pass
-				String hash = Manager.of(Security.class).hash(context.asString("password"), existing.id());
-				privateData(existing, Data.map().put("password", hash));
+				String hash = Manager.of(Security.class).hash(context.asString("password"), priv.asString("salt"));
+				privateData(existing, priv.put("password", hash));
 				
 				return existing;
 			}
