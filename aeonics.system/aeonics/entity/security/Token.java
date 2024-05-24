@@ -30,7 +30,7 @@ public class Token implements Exportable
 		Objects.requireNonNull(user);
 		if( user == User.ANONYMOUS || user == User.SYSTEM ) throw new IllegalArgumentException("Invalid user");
 		this.user = user.id();
-		this.scopes.addAll(scopes);
+		if( scope != null ) for( String s : scope ) this.scopes.add(s);
 		this.value = Manager.of(Security.class).randomHash();
 	}
 	
@@ -47,7 +47,7 @@ public class Token implements Exportable
 		Objects.requireNonNull(user);
 		if( user == User.ANONYMOUS || user == User.SYSTEM ) throw new IllegalArgumentException("Invalid user");
 		this.user = user.id();
-		this.scopes.addAll(scopes);
+		if( scope != null ) for( String s : scope ) this.scopes.add(s);
 		this.validity = validity;
 		this.value = Manager.of(Security.class).randomHash();
 	}
@@ -65,7 +65,7 @@ public class Token implements Exportable
 		Objects.requireNonNull(user);
 		if( user == User.ANONYMOUS || user == User.SYSTEM ) throw new IllegalArgumentException("Invalid user");
 		this.user = user.id();
-		this.scopes.addAll(scopes);
+		if( scope != null ) for( String s : scope ) this.scopes.add(s);
 		this.validity = validity; 
 		this.epoch = epoch; 
 		this.value = Manager.of(Security.class).randomHash();
@@ -84,7 +84,7 @@ public class Token implements Exportable
 		Objects.requireNonNull(user);
 		if( user == User.ANONYMOUS || user == User.SYSTEM ) throw new IllegalArgumentException("Invalid user");
 		this.user = user.id();
-		this.scopes.addAll(scopes);
+		if( scope != null ) for( String s : scope ) this.scopes.add(s);
 		this.validity = validity; 
 		this.epoch = epoch; 
 		this.value = value;
@@ -168,7 +168,7 @@ public class Token implements Exportable
 	public boolean isValid()
 	{
 		if( validity <= 0 ) return true;
-		return (epoch + validity) < System.currentTimeMillis();
+		return (epoch + validity) > System.currentTimeMillis();
 	}
 	
 	/**
