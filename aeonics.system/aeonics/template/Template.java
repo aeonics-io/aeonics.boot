@@ -102,7 +102,7 @@ public class Template<T extends Entity> implements Documented
 	 */
 	public <U extends Template<T>> U config(Class<?> type, Parameter config)
 	{
-		Manager.of(Config.class).declare(type(), config);
+		Manager.of(Config.class).declare(type, config);
 		return config(type, config.name());
 	}
 	
