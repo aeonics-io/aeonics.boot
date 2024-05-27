@@ -14,6 +14,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -301,12 +302,13 @@ public abstract class Network extends Manager.Type
 	{
 		return new X509ExtendedKeyManager()
 		{
+			@Override
 			public String chooseEngineServerAlias(String keyType, Principal[] issuers, SSLEngine engine)
 			{
 				if( engine.getHandshakeSession() instanceof ExtendedSSLSession )
 				{
 					List<SNIServerName> sni = ((ExtendedSSLSession)engine.getHandshakeSession()).getRequestedServerNames();
-					if( sni == null || sni.size() == 0 )
+					if( sni == null || sni.isEmpty() )
 						return alias;
 					
 					for( SNIServerName s : sni )
@@ -332,7 +334,7 @@ public abstract class Network extends Manager.Type
 					Function<String, Tuple<X509Certificate, PrivateKey>> sni = options.serverCertificateSelector();
 					if( sni != null )
 					{
-						key = sni.apply(alias == null || alias == this.alias ? null : alias);
+						key = sni.apply(alias == null || alias.equals(this.alias) ? null : alias);
 						if( key != null ) return new X509Certificate[] { key.a };
 					}
 				}
@@ -353,7 +355,7 @@ public abstract class Network extends Manager.Type
 					Function<String, Tuple<X509Certificate, PrivateKey>> sni = options.serverCertificateSelector();
 					if( sni != null )
 					{
-						key = sni.apply(alias == null || alias == this.alias ? null : alias);
+						key = sni.apply(alias == null || alias.equals(this.alias) ? null : alias);
 						if( key != null ) return key.b;
 					}
 				}
@@ -421,18 +423,18 @@ public abstract class Network extends Manager.Type
 				if( options.protocols() != null )
 				{
 					List<String> supported = new LinkedList<String>();
-					for( String s : ssl.getSupportedProtocols() ) supported.add(s); 
+					Collections.addAll(supported, ssl.getSupportedProtocols()); 
 					supported.retainAll(options.protocols());
-					if( supported.size() > 0 )
+					if( !supported.isEmpty() )
 						params.setProtocols(supported.toArray(new String[supported.size()]));
 				}
 				
 				if( options.ciphers() != null )
 				{
 					List<String> supported = new LinkedList<String>();
-					for( String s : ssl.getSupportedCipherSuites() ) supported.add(s);
+					Collections.addAll(supported, ssl.getSupportedCipherSuites());
 					supported.retainAll(options.ciphers());
-					if( supported.size() > 0 )
+					if( !supported.isEmpty() )
 						params.setCipherSuites(supported.toArray(new String[supported.size()]));
 				}
 				

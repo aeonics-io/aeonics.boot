@@ -27,14 +27,14 @@ public abstract class Timeout extends Manager.Type
 	 * @see #delay()
 	 * @param <T> the type of target element
 	 */
-	public static abstract class Tracker<T>
+	public abstract static class Tracker<T>
 	{
 		/**
 		 * Creates a target instance with the specified element.
 		 * The target element may be null in which case it is the responsibility of the caller to perform the specified logic upon {@link #onExpire()}.
 		 * @param target the target element
 		 */
-		public Tracker(T target) { this.target = new WeakReference<T>(target); }
+		protected Tracker(T target) { this.target = new WeakReference<T>(target); }
 		
 		/**
 		 * Target element

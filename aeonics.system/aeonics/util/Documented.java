@@ -29,7 +29,7 @@ public interface Documented extends Exportable
 	 */
 	public String description();
 	
-	default public Data export()
+	public default Data export()
 	{
 		return Data.map()
 			.put("name", name())

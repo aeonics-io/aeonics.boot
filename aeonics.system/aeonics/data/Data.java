@@ -328,7 +328,7 @@ public interface Data extends Iterable<Data>
 	 * @return the mapped value as a boolean
 	 * @throws RuntimeException if this data instance is not a map or a list
 	 */
-	public default boolean asBool(String key)  { Data a = get(key); if( a == null ) return false; else return a.asBool(); };
+	public default boolean asBool(String key)  { Data a = get(key); if( a == null ) return false; else return a.asBool(); }
 	
 	/**
 	 * Coerces the mapped value to a string.

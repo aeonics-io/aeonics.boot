@@ -30,7 +30,7 @@ public abstract class Provider extends Item<Provider.Type>
 	/**
 	 * Superclass for all provider entities.
 	 */
-	public static abstract class Type extends Entity
+	public abstract static class Type extends Entity
 	{
 		/**
 		 * private key to store private data
@@ -135,14 +135,17 @@ public abstract class Provider extends Item<Provider.Type>
 		/**
 		 * Hardcoded category to the {@link Provider} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Provider.class); }
-		
+
+		@Override
 		public Data export()
 		{
 			return super.export().put("__key", key);
 		}
 	}
-	
+
+	@Override
 	public Template<? extends Provider.Type> template()
 	{
 		return super.template()
@@ -172,7 +175,8 @@ public abstract class Provider extends Item<Provider.Type>
 	public static abstract class Remote extends Provider.Type
 	{
 		public abstract String loginPageRedirectUrl();
-		
+
+		@Override
 		public Data export()
 		{
 			return super.export()
@@ -280,7 +284,8 @@ public abstract class Provider extends Item<Provider.Type>
 		
 		protected Class<? extends Local.Type> defaultTarget() { return Local.Type.class; }
 		protected Supplier<? extends Local.Type> defaultCreator() { return Local.Type::new; }
-		
+
+		@Override
 		public Template<? extends Provider.Type> template()
 		{
 			return super.template()

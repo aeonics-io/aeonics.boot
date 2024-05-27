@@ -503,7 +503,7 @@ public abstract class Database extends Item<Database.Type>
 				// we need to purge some connections
 				int clean = size-value;
 				// first start with idle connections
-				while( clean > 0 && idle.size() > 0 )
+				while( clean > 0 && !idle.isEmpty() )
 				{
 					PooledConnection c = idle.poll();
 					if( c == null ) break;
@@ -511,7 +511,7 @@ public abstract class Database extends Item<Database.Type>
 					clean--;
 				}
 				// if we need to purge more, continue active connections
-				while( clean > 0 && active.size() > 0 )
+				while( clean > 0 && !active.isEmpty() )
 				{
 					PooledConnection c = active.poll();
 					if( c == null ) break;
@@ -522,7 +522,7 @@ public abstract class Database extends Item<Database.Type>
 				// will not consume much
 			}
 			
-			size = value;
+			valueOf("size", Data.of(value));
 		}
 		
 		/**
@@ -662,10 +662,13 @@ public abstract class Database extends Item<Database.Type>
 			{
 				return c.query(sql, params);
 			}
+			catch(SQLException e)
+			{
+				throw e;
+			}
 			catch(Exception e)
 			{
-				if( e instanceof SQLException ) throw (SQLException)e;
-				else throw new SQLException(e);
+				throw new SQLException(e);
 			}
 			finally
 			{
@@ -738,13 +741,15 @@ public abstract class Database extends Item<Database.Type>
 		/**
 		 * Hardcoded category to the {@link Database} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Database.class); }
 	}
 	
 	protected Class<? extends Database.Type> defaultTarget() { return Database.Type.class; }
 	protected Supplier<? extends Database.Type> defaultCreator() { return Database.Type::new; }
 	protected Class<? extends Database> category() { return Database.class; }
-	
+
+	@Override
 	public Template<? extends Database.Type> template()
 	{
 		return super.template()

@@ -28,6 +28,7 @@ public class Tuple<A, B>
 	 */
 	public Tuple(A a, B b) { this.a = a; this.b = b; }
 	@SuppressWarnings("unchecked")
+	@Override
 	public boolean equals(Object obj) { if( obj instanceof Tuple ) return equals((Tuple<A, B>)obj); else return false; }
 	/**
 	 * Returns whether or not both values match these ones
@@ -35,6 +36,7 @@ public class Tuple<A, B>
 	 * @return true if the wrapped values match these ones
 	 */
 	public boolean equals(Tuple<A, B> t) { return ((a == null && t.a == null) || a.equals(t.a)) && ((b == null && t.b == null) || b.equals(t.b)); }
+	@Override
 	public int hashCode() { return (a == null ? 0 : a.hashCode()) ^ (b == null ? 0 : b.hashCode()); }
 	/**
 	 * Creates a new two-value wrapper

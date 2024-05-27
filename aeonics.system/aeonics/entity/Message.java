@@ -68,7 +68,7 @@ public class Message implements Exportable
 	 * Sets the content of the message
 	 * @param value the content of the message
 	 */
-	public void content(Data value) { content = Objects.requireNonNullElseGet(value, () -> { return Data.empty(); }); }
+	public void content(Data value) { content = Objects.requireNonNullElseGet(value, Data::empty); }
 	
 	/**
 	 * The message metadata
@@ -141,6 +141,7 @@ public class Message implements Exportable
 	 * Returns a new deep copy of this message
 	 * @return a new deep copy of this message
 	 */
+	@Override
 	public Message clone() { return new Message(this); }
 	
 	/**
@@ -156,6 +157,7 @@ public class Message implements Exportable
 			.put("content", content())
 			.put("metadata", metadata());
 	}
-	
+
+	@Override
 	public String toString() { return export().toString(); }
 }

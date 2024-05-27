@@ -92,7 +92,8 @@ public abstract class Destination extends Item<Destination.Type>
 			inputs.add(channel);
 			return this;
 		}
-		
+
+		@Override
 		public Data export()
 		{
 			Data i = Data.map();
@@ -133,20 +134,22 @@ public abstract class Destination extends Item<Destination.Type>
 		 */
 		public void accept(Message message, String input)
 		{
-			if( process != null ) process.accept(message, input);
-			else return;
+			if( process != null )
+				process.accept(message, input);
 		}
 		
 		/**
 		 * Hardcoded category to the {@link Destination} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Destination.class); }
 	}
 	
 	protected Class<? extends Destination.Type> defaultTarget() { return Destination.Type.class; }
 	protected Supplier<? extends Destination.Type> defaultCreator() { return Destination.Type::new; }
 	protected Class<? extends Destination> category() { return Destination.class; }
-	
+
+	@Override
 	public Destination.Template template()
 	{
 		Destination.Template t = new Destination.Template(target(), this.getClass())

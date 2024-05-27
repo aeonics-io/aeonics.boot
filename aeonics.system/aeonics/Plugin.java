@@ -133,7 +133,7 @@ public abstract class Plugin implements Documented
 				layer = ModuleLayer.boot().defineModulesWithManyLoaders(c, new PluginClassLoader());
 				
 				List<Plugin> plugins = new LinkedList<>();
-				ServiceLoader.load(layer, Plugin.class).forEach((plugin) -> { plugins.add(plugin); });
+				ServiceLoader.load(layer, Plugin.class).forEach(plugins::add);
 				for( Plugin plugin : plugins )
 				{
 					Manager.of(Logger.class).fine(Plugin.class, "Plugin {} starting", plugin.name());
@@ -144,12 +144,11 @@ public abstract class Plugin implements Documented
 						Manager.of(Logger.class).fine(Plugin.class, "Plugin {} started in {}ms", plugin.name(), (System.nanoTime() - start)/1_000_000);
 					} 
 					catch(Exception e) { Manager.of(Logger.class).warning(Plugin.class, e); }
-				};
+				}
 			}
 			catch(Exception e)
 			{
 				Manager.of(Logger.class).severe(Plugin.class, e);
-				return;
 			}
 		}
 		
@@ -168,7 +167,8 @@ public abstract class Plugin implements Documented
 						if( u == null || !u.getProtocol().equals("plugin") )
 							throw new IOException("Invalid protocol");
 					}
-				   
+					
+					@Override
 					public InputStream getInputStream() throws IOException
 					{
 						try
@@ -209,6 +209,7 @@ public abstract class Plugin implements Documented
 				{
 					Files.walkFileTree(pluginPath, new SimpleFileVisitor<Path>()
 					{
+						@Override
 						public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException
 						{
 							if( !attrs.isRegularFile() || !Files.isReadable(file) ) return FileVisitResult.CONTINUE;
@@ -232,7 +233,6 @@ public abstract class Plugin implements Documented
 				catch(Exception e)
 				{
 					Manager.of(Logger.class).severe(Plugin.class, e);
-					return;
 				}
 			}
 			
@@ -416,6 +416,7 @@ public abstract class Plugin implements Documented
 				this.location = location;
 			}
 			
+			@Override
 			public Optional<InputStream> open(String name) throws IOException
 			{
 				JarEntry entry = jarFile.getJarEntry(name.startsWith("/") ? name.substring(1) : name);

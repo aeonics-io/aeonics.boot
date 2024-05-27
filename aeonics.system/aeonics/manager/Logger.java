@@ -693,9 +693,11 @@ public abstract class Logger extends Manager.Type
 			
 			for( StackTraceElement e : x.getStackTrace() )
 			{
-				if( (e.getModuleName() != null && e.getModuleName().startsWith("java.")) || e.getClassName().startsWith("java.") || e.getClassName().startsWith("sun.") || e.getClassName().startsWith("aeonics.") )
-					if( level() > ALL )
-						continue;
+				if( level() > ALL && ((e.getModuleName() != null && e.getModuleName().startsWith("java.")) 
+						|| e.getClassName().startsWith("java.") 
+						|| e.getClassName().startsWith("sun.") 
+						|| e.getClassName().startsWith("aeonics.")) )
+					continue;
 				
 				b.append("\tat ");
 				b.append(e.toString());
@@ -724,7 +726,8 @@ public abstract class Logger extends Manager.Type
 				System.out.println(toJson(level, type, message, params));
 			}
 		}
-		
+
+		@Override
 		public Template<? extends Logger> template()
 		{
 			return super.template()

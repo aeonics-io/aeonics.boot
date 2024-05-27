@@ -178,13 +178,15 @@ public class Entity implements Exportable
 	 * @param other the entity to compare
 	 * @return true if the entities are equal
 	 */
+	@Override
 	public boolean equals(Object other)
 	{
 		if( !(other instanceof Entity) ) return false;
 		if( other == this ) return true;
 		return ((Entity)other).category().equals(category()) && ((Entity)other).id().equals(id());
 	}
-	
+
+	@Override
 	public int hashCode() { return id().hashCode(); }
 	
 	/**
@@ -215,8 +217,7 @@ public class Entity implements Exportable
 	{
 		if( value == null )
 		{
-			if( context == null ) return;
-			else context.remove();
+			if( context != null ) context.remove();
 			return;
 		}
 		
@@ -251,7 +252,11 @@ public class Entity implements Exportable
 	public void valueOf(String parameter, Data value)
 	{
 		Tuple<Data, Parameter> t = parameters().get(parameter);
-		if( t == null ) parameters().put(parameter, t = Tuple.of(value, new Parameter(parameter)));
+		if( t == null )
+		{
+			t = Tuple.of(value, new Parameter(parameter));
+			parameters().put(parameter, t);
+		}
 		if( t.b.validate(value) )
 			t.a = value;
 		else
@@ -281,22 +286,20 @@ public class Entity implements Exportable
 	{
 		Tuple<List<Data>, Relationship> r = relationships.get(name);
 		Iterator<Data> i = r.a.iterator();
-		return new Iterable<Tuple<R, Data>>()
-		{
-			public Iterator<Tuple<R, Data>> iterator()
+		return () ->
+		{		
+			return new Iterator<Tuple<R, Data>>()
 			{
-				return new Iterator<Tuple<R, Data>>()
+				public boolean hasNext() { return i.hasNext(); }
+				@SuppressWarnings({ "unchecked", "rawtypes" })
+				public Tuple<R, Data> next()
 				{
-					public boolean hasNext() { return i.hasNext(); }
-					@SuppressWarnings({ "unchecked", "rawtypes" })
-					public Tuple<R, Data> next()
-					{
-						Data data = i.next();
-						return Tuple.of((R) Registry.of((Class) r.b.category()).get(data.asString("id")), data);
-					}
-					public void remove() { i.remove(); }
-				};
-			}
+					Data data = i.next();
+					return Tuple.of((R) Registry.of((Class) r.b.category()).get(data.asString("id")), data);
+				}
+				@Override
+				public void remove() { i.remove(); }
+			};
 		};
 	}
 	
@@ -398,7 +401,7 @@ public class Entity implements Exportable
 	 * @param key the config key
 	 * @param value the new value
 	 */
-	public void config(String key, Data value) { }
+	public void config(String key, Data value) { /* can be overridden */ }
 	
 	public Data export()
 	{

@@ -62,7 +62,7 @@ public class DataMap implements Data
 	public boolean asBool() { return !source.isEmpty(); }
 	public Number asNumber() { return source.size(); }
 	public String asString() { return toString(); }
-	
+	@Override
 	public String toString() { StringBuilder buffer = new StringBuilder(); toString(buffer); return buffer.toString(); }
 	public void toString(StringBuilder buffer)
 	{
@@ -81,6 +81,7 @@ public class DataMap implements Data
 		}
 		buffer.append("}");
 	}
+	@Override
 	public boolean equals(Object value)
 	{
 		if( value == this ) return true;
@@ -103,7 +104,7 @@ public class DataMap implements Data
 		}
 		return true;
 	}
-	
+	@Override
 	public Data clone() { Data clone = new DataMap(null); cloneTo(clone); return clone; }
 	public void cloneTo(Data other)
 	{

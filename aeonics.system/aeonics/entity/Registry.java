@@ -43,7 +43,7 @@ public class Registry<T extends Entity> implements Iterable<T>, Exportable
 	public static <U extends Entity> Registry<U> of(String type)
 	{
 		type = StringUtils.toLowerCase(type);
-		if( !registries.containsKey(type) ) registries.put(type, new Registry<>(type));
+		registries.computeIfAbsent(type, (t) -> { return new Registry<>(t); });
 		return (Registry<U>) registries.get(type);
 	}
 	
@@ -74,7 +74,7 @@ public class Registry<T extends Entity> implements Iterable<T>, Exportable
 	 * Returns an iterator over all registries
 	 * @return a registry iterator
 	 */
-	public static Iterable<Registry<?>> all()
+	public static Iterable<Registry<? extends Entity>> all()
 	{
 		return Collections.unmodifiableCollection(registries.values());
 	}
@@ -237,7 +237,7 @@ public class Registry<T extends Entity> implements Iterable<T>, Exportable
 		if( entity instanceof Closeable )
 		{
 			try { ((Closeable) entity).close(); }
-			catch(Exception e) { }
+			catch(Exception e) { /* ignore */ }
 		}
 		return entity;
 	}

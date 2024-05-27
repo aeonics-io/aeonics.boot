@@ -72,13 +72,10 @@ public class DataObject implements Data
 		catch(ClassCastException e)
 		{
 			if( source instanceof Boolean ) return ((Boolean)source) ? 1 : 0;
-			if( source != null )
-			{
-				try { return Long.parseLong(source.toString()); }
-				catch(NumberFormatException n) { }
-				try { return Double.parseDouble(source.toString()); }
-				catch(NumberFormatException n) { }
-			}
+			
+			try { return Long.parseLong(source.toString()); } catch(NumberFormatException n) { /* ignore */ }
+			try { return Double.parseDouble(source.toString()); } catch(NumberFormatException n) { /* ignore */ }
+			
 			if( !(source instanceof String) )
 				return source.hashCode(); // allow conversion to number to be defined by hashCode()
 			return 0;
@@ -89,7 +86,7 @@ public class DataObject implements Data
 		if( source == null ) return "";
 		return source.toString();
 	}
-	
+	@Override
 	public String toString() { StringBuilder buffer = new StringBuilder(); toString(buffer); return buffer.toString(); }
 	public void toString(StringBuilder buffer)
 	{
@@ -109,6 +106,7 @@ public class DataObject implements Data
 			buffer.append("\"");
 		}
 	}
+	@Override
 	public boolean equals(Object value)
 	{
 		if( value == this ) return true;
@@ -116,7 +114,6 @@ public class DataObject implements Data
 			value = ((Data)value).get();
 		
 		if( value == this.source ) return true;
-		if( value == null && this.source == null) return true;
 		if( value == null || this.source == null ) return false;
 		
 		if( value instanceof String ) return asString().equals(value);
@@ -125,7 +122,7 @@ public class DataObject implements Data
 		
 		return value.equals(this.source);
 	}
-	
+	@Override
 	public Data clone() { Data clone = new DataObject(null); cloneTo(clone); return clone; }
 	public void cloneTo(Data other)
 	{

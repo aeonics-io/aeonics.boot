@@ -5,7 +5,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -36,11 +36,11 @@ public abstract class Scheduler extends Manager.Type
 	/**
 	 * A task that should be executed at regular interval. The recurrence is defined by a RFC-5545 compliant "RRULE" and "DTSART".
 	 */
-	public static abstract class Cron extends Item<Cron.Type>
+	public abstract static class Cron extends Item<Cron.Type>
 	{
-		public static abstract class Type extends Entity implements Consumer<ZonedDateTime>
+		public abstract static class Type extends Entity implements Consumer<ZonedDateTime>
 		{
-			public Type()
+			protected Type()
 			{
 				String type = type();
 				initialize(category(), type == null || type.isBlank() ? StringUtils.toLowerCase(getClass()) : type, null, true);
@@ -64,6 +64,7 @@ public abstract class Scheduler extends Manager.Type
 			/**
 			 * Hardcoded value of the entity category to the {@link Cron} class
 			 */
+			@Override
 			public final String category() { return StringUtils.toLowerCase(Cron.class); }
 			
 			/**
@@ -78,7 +79,7 @@ public abstract class Scheduler extends Manager.Type
 					String rr = rule();
 					if( rr == null || rr.isBlank() ) return;
 					
-					rrule = new RRULE(rule(), start());
+					RRULE rrule = new RRULE(rule(), start());
 					ZonedDateTime now = ZonedDateTime.now().plusSeconds(rrule.freq == RRULE.Freq.SECONDLY ? 0 : 5);
 					ZonedDateTime start = start();
 					iterator = rrule.iterator(start.isAfter(now) ? start : now);
@@ -106,13 +107,10 @@ public abstract class Scheduler extends Manager.Type
 			}
 			
 			/**
-			 * The recurence rule parser
-			 */
-			private RRULE rrule = null;
-			/**
 			 * The occurences iterator
 			 */
 			private Iterator<ZonedDateTime> iterator = null;
+			
 			/**
 			 * The next occurence
 			 */
@@ -167,10 +165,13 @@ public abstract class Scheduler extends Manager.Type
 				{
 					case NANOS: 
 						interval /= 1000;
+						// fallthrough
 					case MICROS: 
 						interval /= 1000;
+						// fallthrough
 					case MILLIS:
 						interval /= 1000;
+						// fallthrough
 					case SECONDS:
 						freq = RRULE.Freq.SECONDLY.toString();
 						break;
@@ -182,6 +183,7 @@ public abstract class Scheduler extends Manager.Type
 						break;
 					case HALF_DAYS:
 						interval /= 2;
+						// fallthrough
 					case DAYS:
 						freq = RRULE.Freq.DAILY.toString();
 						break;
@@ -193,17 +195,23 @@ public abstract class Scheduler extends Manager.Type
 						break;
 					case FOREVER:
 						interval *= 1000;
+						// fallthrough
 					case ERAS:
 						interval *= 1000;
+						// fallthrough
 					case MILLENNIA:
 						interval *= 10;
+						// fallthrough
 					case CENTURIES:
 						interval *= 10;
+						// fallthrough
 					case DECADES:
 						interval *= 10;
+						// fallthrough
 					case YEARS:
 						freq = RRULE.Freq.YEARLY.toString();
 						break;
+					default: throw new IllegalArgumentException("Invalid time unit in RRULE");
 				}
 				return "RRULE:FREQ=" + freq + ";INTERVAL=" + interval;
 			}
@@ -226,33 +234,36 @@ public abstract class Scheduler extends Manager.Type
 	@Internal
 	private static class RRULE
 	{
-		private static enum Part
+		private enum Part
 		{ 
 			FREQ("FREQ"), UNTIL("UNTIL"), COUNT("COUNT"), INTERVAL("INTERVAL"), BYSECOND("BYSECOND"), BYMINUTE("BYMINUTE"), BYHOUR("BYHOUR"), 
 			BYDAY("BYDAY"), BYMONTHDAY("BYMONTHDAY"), BYYEARDAY("BYYEARDAY"), BYWEEKNO("BYWEEKNO"), BYMONTH("BYMONTH"), BYSETPOS("BYSETPOS"), 
 			WKST("WKST");
 			private String name;
 			Part(String name) { this.name = name; }
+			@Override
 			public String toString() { return name; }
 		}
 		
-		private static enum Freq
+		private enum Freq
 		{
 			SECONDLY("SECONDLY"), MINUTELY("MINUTELY"), HOURLY("HOURLY"), DAILY("DAILY"), WEEKLY("WEEKLY"), MONTHLY("MONTHLY"), YEARLY("YEARLY");
 			private String name;
 			Freq(String name) { this.name = name; }
+			@Override
 			public String toString() { return name; }
 		}
 		
-		private static enum Weekday
+		private enum Weekday
 		{
 			SU("SU"), MO("MO"), TU("TU"), WE("WE"), TH("TH"), FR("FR"), SA("SA");
 			private String name;
 			Weekday(String name) { this.name = name; }
+			@Override
 			public String toString() { return name; }
 		}
 		
-		private static Map<Weekday, Integer> weekDayMap = new HashMap<Weekday, Integer>();
+		private static Map<Weekday, Integer> weekDayMap = new EnumMap<Weekday, Integer>(Weekday.class);
 		static
 		{
 			weekDayMap.put(Weekday.SU, DayOfWeek.SUNDAY.getValue());
@@ -264,7 +275,7 @@ public abstract class Scheduler extends Manager.Type
 			weekDayMap.put(Weekday.SA, DayOfWeek.SATURDAY.getValue());
 		}
 		
-		private static Map<Part, Boolean> allowsMultipleValues = new HashMap<Part, Boolean>();
+		private static Map<Part, Boolean> allowsMultipleValues = new EnumMap<Part, Boolean>(Part.class);
 		static
 		{
 			allowsMultipleValues.put(Part.FREQ, false);
@@ -283,7 +294,7 @@ public abstract class Scheduler extends Manager.Type
 			allowsMultipleValues.put(Part.WKST, false);
 		}
 		
-		public RRULE(final String rrule, final ZonedDateTime DTSTART)
+		public RRULE(final String rrule, final ZonedDateTime dtstart)
 		{
 			parse(rrule.toUpperCase());
 			
@@ -300,7 +311,7 @@ public abstract class Scheduler extends Manager.Type
 					&& !definition.containsKey("BYYEARDAY") && !definition.containsKey("BYWEEKNO") && !definition.containsKey("BYMONTH") ) 
 				throw new IllegalArgumentException("BYSETPOS is only valid when another BYxxx part is set");
 			
-			this.referenceStart = DTSTART;
+			this.referenceStart = dtstart;
 			
 			// check legal but unsupported cases
 			if( definition.containsKey("BYSETPOS") ) throw new UnsupportedOperationException("BYSETPOS is not supported");
@@ -320,13 +331,6 @@ public abstract class Scheduler extends Manager.Type
 				case YEARLY: limit = Integer.MAX_VALUE; break;
 			}
 			if( interval > limit ) throw new UnsupportedOperationException("INTERVAL must not exceed the FREQ time unit");
-			
-			// absurd
-			/*if( freq == Freq.SECONDLY && definition.containsKey("BYSECOND") ) throw new UnsupportedOperationException("BYSECOND is meaningless when FREQ=SECONDLY");
-			if( freq == Freq.MINUTELY && definition.containsKey("BYMINUTE") ) throw new UnsupportedOperationException("BYMINUTE is meaningless when FREQ=MINUTELY");
-			if( freq == Freq.HOURLY && definition.containsKey("BYHOUR") ) throw new UnsupportedOperationException("BYHOUR is meaningless when FREQ=HOURLY");
-			if( freq == Freq.MONTHLY && definition.containsKey("BYMONTH") ) throw new UnsupportedOperationException("BYMONTH is meaningless when FREQ=MONTHLY");
-			*/
 		}
 		
 		private Freq freq = null;
@@ -340,7 +344,7 @@ public abstract class Scheduler extends Manager.Type
 		private void parse(String source)
 		{
 			String key = null;
-			List<String> values = null;
+			List<String> values = new LinkedList<String>();
 			
 			if( source.startsWith("RRULE:") ) source = source.substring(6);
 			
@@ -357,12 +361,11 @@ public abstract class Scheduler extends Manager.Type
 					addPart(key, values);
 					
 					key = null;
-					values = null;
+					values = new LinkedList<String>();
 				}
 				else if( b == '=' )
 				{
 					key = source.substring(mark, i);
-					values = new LinkedList<String>();
 					mark = i+1;
 				}
 				else if( b == ',' )
@@ -375,54 +378,50 @@ public abstract class Scheduler extends Manager.Type
 		
 		private void addPart(String key, List<String> values)
 		{
-			String k = key.toString();
-			if( definition.containsKey(k) ) throw new IllegalArgumentException(k + " must not occur more than once");
-			if( values.size() == 0 ) throw new IllegalArgumentException(k + " value must not be empty");
+			if( definition.containsKey(key) ) throw new IllegalArgumentException(key + " must not occur more than once");
+			if( values.isEmpty() ) throw new IllegalArgumentException(key + " value must not be empty");
 			
-			switch(Part.valueOf(k))
+			switch(Part.valueOf(key))
 			{
 				case FREQ:
-					freq = Freq.valueOf(values.get(0).toString());
+					freq = Freq.valueOf(values.get(0));
 					break;
 				case INTERVAL:
-					interval = Integer.parseInt(values.get(0).toString());
+					interval = Integer.parseInt(values.get(0));
 					break;
 				case UNTIL:
 					if( definition.containsKey(Part.COUNT.toString()) ) throw new IllegalArgumentException("UNTIL cannot be use in conjunction with COUNT");
-					until = parseDate(values.get(0).toString());
+					until = parseDate(values.get(0));
 					break;
 				case COUNT:
 					if( definition.containsKey(Part.UNTIL.toString()) ) throw new IllegalArgumentException("COUNT cannot be use in conjunction with UNTIL");
-					count = Integer.parseInt(values.get(0).toString());
+					count = Integer.parseInt(values.get(0));
 					break;
 				default:
 					break;
 			}
 			
-			if( !allowsMultipleValues.get(Part.valueOf(k)) )
+			if( Boolean.TRUE.equals(allowsMultipleValues.get(Part.valueOf(key))) )
 			{
-				if( values.size() > 1 ) throw new IllegalArgumentException(k + " accepts only one value");
-				definition.put(k, values.get(0));
+				if( values.size() > 1 ) throw new IllegalArgumentException(key + " accepts only one value");
+				definition.put(key, values.get(0));
 			}
 			else
 			{
-				if( k.equals("BYSECOND") || k.equals("BYMINUTE") || k.equals("BYHOUR") || k.equals("BYMONTH") )
+				if( key.equals("BYSECOND") || key.equals("BYMINUTE") || key.equals("BYHOUR") || key.equals("BYMONTH") )
 				{
-					values.sort(new Comparator<String>()
+					values.sort((a, b) ->
 					{
-						public int compare(String a, String b)
-						{
-							Integer ia = Integer.parseInt(a);
-							Integer ib = Integer.parseInt(b);
-							return ia.compareTo(ib);
-						}
+						Integer ia = Integer.parseInt(a);
+						Integer ib = Integer.parseInt(b);
+						return ia.compareTo(ib);
 					});
 				}
 				
 				// remove duplicates
 				values = new ArrayList<String>(new LinkedHashSet<String>(values));
 							
-				definition.put(k, values);
+				definition.put(key, values);
 			}
 		}
 		
@@ -482,11 +481,15 @@ public abstract class Scheduler extends Manager.Type
 			switch(freq)
 			{
 				case YEARLY: from1 = from1.withMonth(referenceStart.getMonthValue());
+					// fallthrough
 				case MONTHLY:
 				case WEEKLY:
 				case DAILY: from1 = from1.withHour(referenceStart.getHour());
+					// fallthrough
 				case HOURLY: from1 = from1.withMinute(referenceStart.getMinute());
+					// fallthrough
 				case MINUTELY: from1 = from1.withSecond(referenceStart.getSecond());
+					// fallthrough
 				case SECONDLY: from1 = from1.withNano(0);
 			}
 			final ZonedDateTime from = from1;

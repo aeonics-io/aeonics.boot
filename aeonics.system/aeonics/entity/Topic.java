@@ -45,7 +45,7 @@ public class Topic extends Item<Topic.Type>
 			// to avoid creating iterator instances
 			
 			Tuple<List<Data>, Relationship> r = this.relationships().get("queues");
-			if( r == null || r.a.size() == 0 ) return;
+			if( r == null || r.a.isEmpty() ) return;
 			
 			String key = message.key();
 			if( r.a.size() == 1 )
@@ -83,7 +83,7 @@ public class Topic extends Item<Topic.Type>
 					}
 				}
 				
-				if( matches.size() == 0 )
+				if( matches.isEmpty() )
 				{
 					Manager.of(Logger.class).severe("DISCARD", "MESSAGE DISCARDED");
 					// TODO : discard ?
@@ -105,13 +105,15 @@ public class Topic extends Item<Topic.Type>
 		/**
 		 * Hardcoded category to the {@link Topic} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Topic.class); }
 	}
 	
 	protected Class<? extends Topic.Type> defaultTarget() { return Topic.Type.class; }
 	protected Supplier<? extends Topic.Type> defaultCreator() { return Topic.Type::new; }
 	protected Class<? extends Topic> category() { return Topic.class; }
-	
+
+	@Override
 	public Template<? extends Topic.Type> template()
 	{
 		return super.template()

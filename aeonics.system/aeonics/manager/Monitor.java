@@ -27,7 +27,7 @@ public abstract class Monitor extends Manager.Type
 	 */
 	public final Class<? extends Manager.Type> manager() { return Monitor.class; }
 	
-	public static final String unspecified = "unspecified";
+	public static final String UNSPECIFIED = "unspecified";
 	
 	/**
 	 * Increments the counter of the provided entity by 1.
@@ -35,7 +35,7 @@ public abstract class Monitor extends Manager.Type
 	 * <li>Level 1: entity category</li>
 	 * <li>Level 2: entity class name</li>
 	 * <li>Level 3: entity id</li>
-	 * <li>Level 4: {@link #unspecified}</li>
+	 * <li>Level 4: {@link #UNSPECIFIED}</li>
 	 * </ol>
 	 * <ul>
 	 * <li>Counter value: +1</li>
@@ -44,7 +44,7 @@ public abstract class Monitor extends Manager.Type
 	 * @see #add(String, String, String, String, long)
 	 * @param entity the target entity
 	 */
-	public void count(Entity entity) { add(entity.category(), StringUtils.toLowerCase(entity.getClass()), entity.id(), unspecified, 0); }
+	public void count(Entity entity) { add(entity.category(), StringUtils.toLowerCase(entity.getClass()), entity.id(), UNSPECIFIED, 0); }
 	
 	/**
 	 * Increments the counter of the provided entity by 1 and the accumulated value by the specified amount.
@@ -52,7 +52,7 @@ public abstract class Monitor extends Manager.Type
 	 * <li>Level 1: entity category</li>
 	 * <li>Level 2: entity class name</li>
 	 * <li>Level 3: entity id</li>
-	 * <li>Level 4: {@link #unspecified}</li>
+	 * <li>Level 4: {@link #UNSPECIFIED}</li>
 	 * </ol>
 	 * <ul>
 	 * <li>Counter value: +1</li>
@@ -62,7 +62,7 @@ public abstract class Monitor extends Manager.Type
 	 * @param entity the target entity
 	 * @param value the accumulated value
 	 */
-	public void count(Entity entity, long value) { add(entity.category(), StringUtils.toLowerCase(entity.getClass()), entity.id(), unspecified, value); }
+	public void count(Entity entity, long value) { add(entity.category(), StringUtils.toLowerCase(entity.getClass()), entity.id(), UNSPECIFIED, value); }
 	
 	/**
 	 * Increments the counter of the provided entity by 1 and the accumulated value by the specified amount.
@@ -89,7 +89,7 @@ public abstract class Monitor extends Manager.Type
 	 * <li>Level 1: entity category</li>
 	 * <li>Level 2: the group by type</li>
 	 * <li>Level 3: entity id</li>
-	 * <li>Level 4: {@link #unspecified}</li>
+	 * <li>Level 4: {@link #UNSPECIFIED}</li>
 	 * </ol>
 	 * <ul>
 	 * <li>Counter value: +1</li>
@@ -100,7 +100,7 @@ public abstract class Monitor extends Manager.Type
 	 * @param entity the target entity
 	 * @param groupBy a superclass of the entity to group metrics together
 	 */
-	public <T extends Entity> void count(T entity, Class<? super T> groupBy) { add(entity.category(), StringUtils.toLowerCase(groupBy), entity.id(), unspecified, 0); }
+	public <T extends Entity> void count(T entity, Class<? super T> groupBy) { add(entity.category(), StringUtils.toLowerCase(groupBy), entity.id(), UNSPECIFIED, 0); }
 	
 	/**
 	 * Increments the counter of the provied entity by 1 and the accumulated value by the specified amount.
@@ -108,7 +108,7 @@ public abstract class Monitor extends Manager.Type
 	 * <li>Level 1: entity category</li>
 	 * <li>Level 2: the group by type</li>
 	 * <li>Level 3: entity id</li>
-	 * <li>Level 4: {@link #unspecified}</li>
+	 * <li>Level 4: {@link #UNSPECIFIED}</li>
 	 * </ol>
 	 * <ul>
 	 * <li>Counter value: +1</li>
@@ -120,7 +120,7 @@ public abstract class Monitor extends Manager.Type
 	 * @param groupBy a superclass of the entity to group metrics together
 	 * @param value the accumulated value
 	 */
-	public <T extends Entity> void count(T entity, Class<? super T> groupBy, long value) { add(entity.category(), StringUtils.toLowerCase(groupBy), entity.id(), unspecified, value); }
+	public <T extends Entity> void count(T entity, Class<? super T> groupBy, long value) { add(entity.category(), StringUtils.toLowerCase(groupBy), entity.id(), UNSPECIFIED, value); }
 	
 	/**
 	 * Increments the counter of the provied entity by 1 and the accumulated value by the specified amount.
@@ -445,7 +445,7 @@ public abstract class Monitor extends Manager.Type
 	
 	/**
 	 * Increments the counter of the provied entity by 1 and the accumulated value by the specified amount.
-	 * Levels might be {@link #unspecified} to target a higher group by level, but must not be <code>null</code>.
+	 * Levels might be {@link #UNSPECIFIED} to target a higher group by level, but must not be <code>null</code>.
 	 * <p><b>Levels should ideally always be alphanumeric lower case to account for case invariant or other remote monitoring systems</b></p>
 	 * <ul>
 	 * <li>Counter value: +1</li>

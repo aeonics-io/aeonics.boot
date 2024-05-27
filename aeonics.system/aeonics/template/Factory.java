@@ -39,7 +39,7 @@ public class Factory<T extends Entity> implements Iterable<Template<T>>
 	public static <U extends Entity> Factory<U> of(String type)
 	{
 		type = StringUtils.toLowerCase(type);
-		if( !factories.containsKey(type) ) factories.put(type, new Factory<U>(type));
+		factories.computeIfAbsent(type, (t) -> new Factory<U>(t));
 		return (Factory<U>) factories.get(type);
 	}
 	

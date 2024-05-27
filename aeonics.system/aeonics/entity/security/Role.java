@@ -28,13 +28,15 @@ public class Role extends Item<Role.Type>
 		/**
 		 * Hardcoded category to the {@link Role} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Role.class); }
 	}
 	
 	protected Class<? extends Role.Type> defaultTarget() { return Role.Type.class; }
 	protected Supplier<? extends Role.Type> defaultCreator() { return Role.Type::new; }
 	protected Class<? extends Role> category() { return Role.class; }
-	
+
+	@Override
 	public Template<? extends Role.Type> template()
 	{
 		return super.template()
@@ -44,7 +46,7 @@ public class Role extends Item<Role.Type>
 				.summary("Attributes")
 				.description("Additional attributes common to all users with this role.")
 				.defaultValue(Data.map())
-				.validator((data) -> data.isMap()))
+				.validator(Data::isMap))
 			;
 	}
 }

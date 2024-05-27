@@ -50,7 +50,7 @@ public abstract class Lifecycle extends Manager.Type
 	/**
 	 * The different application phases.
 	 */
-	public static enum Phase
+	public enum Phase
 	{
 		/**
 		 * When the system is loading

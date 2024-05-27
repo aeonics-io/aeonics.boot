@@ -245,19 +245,6 @@ public class Template<T extends Entity> implements Documented
 	 */
 	public Template(Class<? extends T> target, Class<? extends Item<? super T>> type, Class<? extends Item<? super T>> category)
 	{
-		/*this(target, type, StringUtils.toLowerCase(category));
-	}
-	
-	/**
-	 * Creates a new template for the specified target entity in the specified category
-	 * A default {@link Parameter} `name` is automatically added.
-	 * <p>You should only use this constructor if the target is a substitute for the specified type.</p>
-	 * @param target the target entity type. It is the entity instance to create. It must match the {@link #creator(Supplier)} and be the same as (or a sybtype of) the type parameter.
-	 * @param type the entity supertype. It is the desired entity type as registered in the Factory. See {@link Factory#get(String)}.
-	 * @param category the entity category. It is the entity category as registered in the Factory and Registry. See {@link Factory#of(String)} and {@link Registry#of(String)}.
-	 * /
-	public Template(Class<? extends T> target, Class<? extends Item<? super T>> type, String category)
-	{*/
 		this.target = Objects.requireNonNull(target);
 		this.type = type;
 		this.category = StringUtils.toLowerCase(category);
@@ -369,7 +356,7 @@ public class Template<T extends Entity> implements Documented
 		if( data.containsKey("__category") && !category().equals(data.asString("__category")) )
 			throw new RuntimeException("Entity category mismatch");
 		
-		if( data.containsKey("__type") && !type().equals(data.asString("__type")) )
+		if( data.containsKey("__type") && !StringUtils.toLowerCase(type()).equals(data.asString("__type")) )
 			throw new RuntimeException("Entity type mismatch");
 		
 		Supplier<? extends T> creator = creator();
@@ -424,7 +411,7 @@ public class Template<T extends Entity> implements Documented
 		{
 			Config configManager = Manager.of(Config.class);
 			for( String config : configs )
-				configManager.watch(config, (key, value) -> instance.config(key, value));
+				configManager.watch(config, instance::config);
 		}
 		
 		if( builder != null )
@@ -507,7 +494,8 @@ public class Template<T extends Entity> implements Documented
 		if( modifier != null ) modifier.accept(data, instance);
 		return instance;
 	}
-	
+
+	@Override
 	public Data export()
 	{
 		Data p = Data.map();

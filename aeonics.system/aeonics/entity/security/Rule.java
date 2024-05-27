@@ -86,6 +86,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends Not.Type> defaultCreator() { return Not.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Not.Type> template()
 		{
 			return (Template<Not.Type>) super.template()
@@ -118,6 +119,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends Or.Type> defaultCreator() { return Or.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Or.Type> template()
 		{
 			return (Template<Or.Type>) super.template()
@@ -153,6 +155,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends Xor.Type> defaultCreator() { return Xor.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Xor.Type> template()
 		{
 			return (Template<Xor.Type>) super.template()
@@ -179,6 +182,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends MatchAll.Type> defaultCreator() { return MatchAll.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends MatchAll.Type> template()
 		{
 			return (Template<MatchAll.Type>) super.template()
@@ -201,6 +205,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends MatchNone.Type> defaultCreator() { return MatchNone.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends MatchNone.Type> template()
 		{
 			return (Template<MatchNone.Type>) super.template()
@@ -256,6 +261,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends MatchAttribute.Type> defaultCreator() { return MatchAttribute.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends MatchAttribute.Type> template()
 		{
 			return (Template<MatchAttribute.Type>) super.template()
@@ -293,6 +299,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends MatchContext.Type> defaultCreator() { return MatchContext.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends MatchContext.Type> template()
 		{
 			return (Template<MatchContext.Type>) super.template()
@@ -336,6 +343,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends AskProviders.Type> defaultCreator() { return AskProviders.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends AskProviders.Type> template()
 		{
 			return (Template<AskProviders.Type>) super.template()
@@ -374,6 +382,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends Group.Type> defaultCreator() { return Group.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Group.Type> template()
 		{
 			return (Template<Group.Type>) super.template()
@@ -426,6 +435,7 @@ public abstract class Rule extends Item<Rule.Type>
 		protected Supplier<? extends Role.Type> defaultCreator() { return Role.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Role.Type> template()
 		{
 			return (Template<Role.Type>) super.template()

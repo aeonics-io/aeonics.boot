@@ -10,6 +10,8 @@ import aeonics.data.Data;
  */
 public class Json 
 {
+	private Json() { /* no instances */ }
+	
 	/**
 	 * Encodes the specified object in JSON.
 	 * The object is first wrapped in a data structure then converted <code>toString()</code>.
@@ -182,7 +184,7 @@ public class Json
 						{
 							if( u.length - i >= 4 )
 							{
-								char c = (char) Integer.parseInt(s.substring(i+1, i+5).toString(), 16);
+								char c = (char) Integer.parseInt(s.substring(i+1, i+5), 16);
 								u[size++] = c;
 								i += 4;
 								break;
@@ -220,7 +222,7 @@ public class Json
 			int mark, i, length = 0;
 		}
 			
-		private static enum Mode
+		private enum Mode
 		{
 			ARRAY,
 			MAP,
@@ -369,6 +371,7 @@ public class Json
 				{
 					case EOF:
 						if( key != null ) map.put(key, null);
+						// fallthrough
 					case END: return Data.of(map);
 					case ARRAY:
 						if( key == null ) throw new IllegalArgumentException("Array cannot be used as Object key");

@@ -25,13 +25,15 @@ public class Group extends Item<Group.Type>
 		/**
 		 * Hardcoded category to the {@link Group} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Group.class); }
 	}
 	
 	protected Class<? extends Group.Type> defaultTarget() { return Group.Type.class; }
 	protected Supplier<? extends Group.Type> defaultCreator() { return Group.Type::new; }
 	protected Class<? extends Group> category() { return Group.class; }
-	
+
+	@Override
 	public Template<? extends Group.Type> template()
 	{
 		return super.template()
@@ -41,7 +43,7 @@ public class Group extends Item<Group.Type>
 				.summary("Attributes")
 				.description("Additional group attributes that all users of this group shall inherit.")
 				.defaultValue(Data.map())
-				.validator((data) -> data.isMap()))
+				.validator(Data::isMap))
 			.add(new Relationship("roles")
 				.category(Role.class)
 				.summary("Roles")

@@ -119,11 +119,13 @@ public abstract class Manager<T extends Manager.Type> extends Item<T>
 		/**
 		 * Hardcoded interal value to <code>true</code>
 		 */
+		@Override
 		public boolean internal() { return true; }
 		
 		/**
 		 * Hardcoded category to the {@link Manager} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Manager.class); }
 		
 		/**

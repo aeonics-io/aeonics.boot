@@ -115,6 +115,7 @@ public class DataList implements Data
 	public Number asNumber() { return source.size(); }
 	public String asString() { return toString(); }
 	
+	@Override
 	public String toString() { StringBuilder buffer = new StringBuilder(); toString(buffer); return buffer.toString(); }
 	public void toString(StringBuilder buffer)
 	{
@@ -126,10 +127,11 @@ public class DataList implements Data
 			first = false;
 			
 			if( item == null ) buffer.append("null");
-			item.toString(buffer);
+			else item.toString(buffer);
 		}
 		buffer.append("]");
 	}
+	@Override
 	public boolean equals(Object value)
 	{
 		if( value == this ) return true;
@@ -150,7 +152,7 @@ public class DataList implements Data
 		if( a.hasNext() || b.hasNext() ) return false;
 		return true;
 	}
-	
+	@Override
 	public Data clone() { Data clone = new DataList((Collection<?>) null); cloneTo(clone); return clone; }
 	public void cloneTo(Data other)
 	{

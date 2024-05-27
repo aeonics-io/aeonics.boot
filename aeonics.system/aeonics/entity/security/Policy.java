@@ -59,9 +59,11 @@ public abstract class Policy extends Item<Policy.Type>
 		/**
 		 * Hardcoded category to the {@link Policy} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Policy.class); }
 	}
-	
+
+	@Override
 	public Template<? extends Policy.Type> template()
 	{
 		return super.template()
@@ -118,6 +120,7 @@ public abstract class Policy extends Item<Policy.Type>
 		protected Supplier<? extends Allow.Type> defaultCreator() { return Allow.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Allow.Type> template()
 		{
 			return (Template<Allow.Type>) super.template()
@@ -160,6 +163,7 @@ public abstract class Policy extends Item<Policy.Type>
 		protected Supplier<? extends Deny.Type> defaultCreator() { return Deny.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Deny.Type> template()
 		{
 			return (Template<Deny.Type>) super.template()
@@ -243,6 +247,7 @@ public abstract class Policy extends Item<Policy.Type>
 		}
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends TargetedPolicy.Type> template()
 		{
 			return (Template<TargetedPolicy.Type>) super.template()
@@ -299,6 +304,7 @@ public abstract class Policy extends Item<Policy.Type>
 		protected Supplier<? extends TargetedAllow.Type> defaultCreator() { return TargetedAllow.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends TargetedAllow.Type> template()
 		{
 			return (Template<TargetedAllow.Type>) super.template()
@@ -343,6 +349,7 @@ public abstract class Policy extends Item<Policy.Type>
 		protected Supplier<? extends TargetedDeny.Type> defaultCreator() { return TargetedDeny.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends TargetedDeny.Type> template()
 		{
 			return (Template<TargetedDeny.Type>) super.template()

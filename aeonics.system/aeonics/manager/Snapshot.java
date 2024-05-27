@@ -24,7 +24,7 @@ public abstract class Snapshot extends Manager.Type
 	 * For isolation purposes, a new empty data object will be provided per plugin (java module scope).
 	 * @param handler the snapshot handler
 	 */
-	abstract public void onSnapshot(Consumer<Data> handler);
+	public abstract void onSnapshot(Consumer<Data> handler);
 	
 	/**
 	 * Adds an event handler to react to the current restore phase.
@@ -32,7 +32,7 @@ public abstract class Snapshot extends Manager.Type
 	 * For isolation purposes, each plugin (java module scope) will be given its own data object.
 	 * @param handler the restore handler
 	 */
-	abstract public void onRestore(Consumer<Data> handler);
+	public abstract void onRestore(Consumer<Data> handler);
 	
 	/**
 	 * Creates a new snapshot using the specified suffix while the prefix is usually the date of the snapshot.
@@ -43,7 +43,7 @@ public abstract class Snapshot extends Manager.Type
 	 * @param suffix the snapshot suffix (will be sanitized to contain 0 to 30 alpha numerical characters a-zA-Z0-9)
 	 * @return the asynchronous snapshot task
 	 */
-	abstract public Task<String> create(String suffix);
+	public abstract Task<String> create(String suffix);
 	
 	/**
 	 * Checks if the specified snapshot exists and triggers the restore operation.
@@ -55,30 +55,30 @@ public abstract class Snapshot extends Manager.Type
 	 * @return the asynchronous restore task
 	 * @throws IllegalArgumentException if the specified snapshot does not exist
 	 */
-	abstract public Task<Void> restore(String snapshot);
+	public abstract Task<Void> restore(String snapshot);
 	
 	/**
 	 * Lists all available snapshots
 	 * @return the list of snapshots
 	 */
-	abstract public Collection<String> list();
+	public abstract Collection<String> list();
 	
 	/**
 	 * Permanently removes a snapshot
 	 * @param snapshot the snapshot to remove
 	 */
-	abstract public void remove(String snapshot);
+	public abstract void remove(String snapshot);
 	
 	/**
 	 * Checks if a snapshot exists
 	 * @param snapshot the snapshot to check
 	 * @return true if the snapshot exists, false otherwise
 	 */
-	abstract public boolean exists(String snapshot);
+	public abstract boolean exists(String snapshot);
 	
 	/**
 	 * Gets the name of the latest snapshot or <code>null</code> if there are no snapshots.
 	 * @return the the latest snapshot name
 	 */
-	abstract public String latest();
+	public abstract String latest();
 }

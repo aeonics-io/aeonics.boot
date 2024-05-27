@@ -47,7 +47,7 @@ public abstract class Config extends Manager.Type
 	 * @param name the parameter friendly name
 	 * @return the normalized parameter name
 	 */
-	public static String implodeName(String type, String name) { return name.toLowerCase(Locale.ROOT).replace('_', '.') + ":" + name.toLowerCase(Locale.ROOT).replace('_', '.'); }
+	public static String implodeName(String type, String name) { return type.toLowerCase(Locale.ROOT).replace('_', '.') + ":" + name.toLowerCase(Locale.ROOT).replace('_', '.'); }
 	
 	/**
 	 * Returns the normalized imploded parameter name based on the normalized exploded name.

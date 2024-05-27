@@ -155,7 +155,7 @@ public class Queue extends Item<Queue.Type>
 			for( int i = actions.size()-1; i >= 0; i-- )
 			{
 				Tuple<Action.Type, String> t = actions.get(i);
-				tasks.add(next(i == 0 && destinations.size() == 0 ? message : message.clone(), t.a, t.b));
+				tasks.add(next(i == 0 && destinations.isEmpty() ? message : message.clone(), t.a, t.b));
 			}
 			for( int i = destinations.size()-1; i >= 0; i-- )
 			{
@@ -223,7 +223,7 @@ public class Queue extends Item<Queue.Type>
 					for( int i = actions.size()-1; i >= 0; i-- )
 					{
 						Tuple<Action.Type, String> t2 = actions.get(i);
-						tasks.add(next(i == 0 && destinations.size() == 0 ? m : m.clone(), t2.a, t2.b));
+						tasks.add(next(i == 0 && destinations.isEmpty() ? m : m.clone(), t2.a, t2.b));
 					}
 					for( int i = destinations.size()-1; i >= 0; i-- )
 					{
@@ -266,13 +266,15 @@ public class Queue extends Item<Queue.Type>
 		/**
 		 * Hardcoded category to the {@link Queue} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Queue.class); }
 	}
 	
 	protected Class<? extends Queue.Type> defaultTarget() { return Queue.Type.class; }
 	protected Supplier<? extends Queue.Type> defaultCreator() { return Queue.Type::new; }
 	protected Class<? extends Queue> category() { return Queue.class; }
-	
+
+	@Override
 	public Template<? extends Queue.Type> template()
 	{
 		return super.template()

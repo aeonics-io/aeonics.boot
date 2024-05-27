@@ -141,6 +141,7 @@ public abstract class Action extends Item<Action.Type>
 			return this;
 		}
 		
+		@Override
 		public Data export()
 		{
 			Data i = Data.map();
@@ -213,13 +214,15 @@ public abstract class Action extends Item<Action.Type>
 		/**
 		 * Hardcoded category to the {@link Action} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Action.class); }
 	}
 	
 	protected Class<? extends Action.Type> defaultTarget() { return Action.Type.class; }
 	protected Supplier<? extends Action.Type> defaultCreator() { return Action.Type::new; }
 	protected Class<? extends Action> category() { return Action.class; }
-	
+
+	@Override
 	public Action.Template template()
 	{
 		Action.Template t = new Action.Template(target(), this.getClass())

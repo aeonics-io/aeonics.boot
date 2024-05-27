@@ -26,6 +26,8 @@ import aeonics.manager.Network;
  */
 public class Http
 {
+	private Http() { /* no instances */ }
+	
 	/**
 	 * Represents an HTTP Error code with possibly a body response.
 	 */
@@ -35,10 +37,12 @@ public class Http
 		 * The response code
 		 */
 		public int code = 500;
+		
 		/**
 		 * The response body (may be null)
 		 */
 		public String body = null;
+		
 		/**
 		 * Creates a new error
 		 * @param code the code
@@ -105,7 +109,7 @@ public class Http
 			if( connection instanceof HttpsURLConnection )
 			{
 				((HttpsURLConnection)connection).setSSLSocketFactory(Network.sslContext(null, true).getSocketFactory());
-				((HttpsURLConnection)connection).setHostnameVerifier((h, s) -> { return true; });
+				((HttpsURLConnection)connection).setHostnameVerifier((h, s) -> true);
 			}
 			
 			for( Map.Entry<String, Data> h : headers.entrySet() )
@@ -264,7 +268,7 @@ public class Http
 			if( connection instanceof HttpsURLConnection )
 			{
 				((HttpsURLConnection)connection).setSSLSocketFactory(Network.sslContext(null, true).getSocketFactory());
-				((HttpsURLConnection)connection).setHostnameVerifier((h, s) -> { return true; });
+				((HttpsURLConnection)connection).setHostnameVerifier((h, s) -> true);
 			}
 			
 			for( Map.Entry<String, Data> h : headers.entrySet() )

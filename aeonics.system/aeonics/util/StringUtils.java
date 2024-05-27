@@ -9,6 +9,8 @@ import java.util.WeakHashMap;
  */
 public class StringUtils
 {
+	private StringUtils() { /* no instances */ }
+	
 	/**
 	 * Splits the input string at the specified delimiter.
 	 * This method is similar to <code>String.split()</code> but does not use regex.
@@ -81,14 +83,7 @@ public class StringUtils
 	public static String toLowerCase(Class<?> clazz)
 	{
 		if( clazz == null ) return "";
-		
-		String s = c1.get(clazz);
-		if( s == null )
-		{
-			s = clazz.getName().toLowerCase(Locale.ROOT);
-			c1.put(clazz, s);
-		}
-		return s;
+		return c1.computeIfAbsent(clazz, (c) -> c.getName().toLowerCase(Locale.ROOT));
 	}
 	
 	/**
@@ -104,14 +99,7 @@ public class StringUtils
 	public static String toLowerCase(String string)
 	{
 		if( string == null || string.isEmpty() ) return "";
-		
-		String s = c2.get(string);
-		if( s == null )
-		{
-			s = string.toLowerCase(Locale.ROOT);
-			c2.put(string, s);
-		}
-		return s;
+		return c2.computeIfAbsent(string, (s) -> s.toLowerCase(Locale.ROOT));
 	}
 	
 	/**
@@ -137,19 +125,19 @@ public class StringUtils
 	/**
 	 * Default word wildcards used by {@link #simplePathMatches(String, String)}: <code>+</code> and <code>*</code>.
 	 */
-	public final static char[] defaultWordWildcards = new char[] { '+', '*' };
+	public static final char[] defaultWordWildcards = new char[] { '+', '*' };
 	/**
 	 * Default global wildcards used by {@link #simplePathMatches(String, String)}: <code>#</code>.
 	 */
-	public final static char[] defaultGlobalWildcards = new char[] { '#' };
+	public static final char[] defaultGlobalWildcards = new char[] { '#' };
 	/**
 	 * Default negators used by {@link #simplePathMatches(String, String)}: <code>!</code>.
 	 */
-	public final static char[] defaultNegators = new char[] { '!' };
+	public static final char[] defaultNegators = new char[] { '!' };
 	/**
 	 * Default word delimiters used by {@link #simplePathMatches(String, String)}: <code>.</code> and <code>/</code>.
 	 */
-	public final static char[] defaultWordDelimiters = new char[] { '.', '/' };
+	public static final char[] defaultWordDelimiters = new char[] { '.', '/' };
 	
 	/**
 	 * Checks if the needle is in the haystack

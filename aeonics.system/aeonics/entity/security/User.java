@@ -49,6 +49,7 @@ public class User extends Item<User.Type>
 		/**
 		 * Hardcoded category to the {@link User} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(User.class); }
 		
 		/**
@@ -126,7 +127,8 @@ public class User extends Item<User.Type>
 	protected Class<? extends User.Type> defaultTarget() { return User.Type.class; }
 	protected Supplier<? extends User.Type> defaultCreator() { return User.Type::new; }
 	protected Class<? extends User> category() { return User.class; }
-	
+
+	@Override
 	public Template<? extends User.Type> template()
 	{
 		return super.template()

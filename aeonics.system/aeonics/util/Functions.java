@@ -6,6 +6,8 @@ package aeonics.util;
  */
 public class Functions 
 {
+	private Functions() { /* no instances */ }
+	
 	/**
 	 * Runnable that can throw an exeption
 	 */
@@ -98,7 +100,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface BiPredicate<A, B> extends Predicate<A>
 	{
-		default public boolean test(A a) throws Throwable { return test(a, null); }
+		public default boolean test(A a) throws Throwable { return test(a, null); }
 		/**
 		 * Evaluates this predicate on the given arguments.
 		 * @param a the input argument
@@ -117,7 +119,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface BiConsumer<A, B> extends Consumer<A>
 	{
-		default public void accept(A a) throws Throwable { accept(a, null); }
+		public default void accept(A a) throws Throwable { accept(a, null); }
 		/**
 		 * Performs this operation on the given arguments.
 		 * @param a the input argument
@@ -136,7 +138,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface BiFunction<A, B, R> extends Function<A, R>
 	{
-		default public R apply(A a) throws Throwable { return apply(a, null); }
+		public default R apply(A a) throws Throwable { return apply(a, null); }
 		/**
 		 * Applies this function to the given arguments.
 		 * @param a the input argument
@@ -160,7 +162,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface TriPredicate<A, B, C> extends BiPredicate<A, B>
 	{
-		default public boolean test(A a, B b) throws Throwable { return test(a, b, null); }
+		public default boolean test(A a, B b) throws Throwable { return test(a, b, null); }
 		/**
 		 * Evaluates this predicate on the given arguments.
 		 * @param a the input argument
@@ -181,7 +183,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface TriConsumer<A, B, C> extends BiConsumer<A, B>
 	{
-		default public void accept(A a, B b) throws Throwable { accept(a, b, null); }
+		public default void accept(A a, B b) throws Throwable { accept(a, b, null); }
 		/**
 		 * Performs this operation on the given arguments.
 		 * @param a the input argument
@@ -202,7 +204,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface TriFunction<A, B, C, R> extends BiFunction<A, B, R>
 	{
-		default public R apply(A a, B b) throws Throwable { return apply(a, b, null); }
+		public default R apply(A a, B b) throws Throwable { return apply(a, b, null); }
 		/**
 		 * Applies this function to the given arguments.
 		 * @param a the input argument
@@ -228,7 +230,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface QuadriPredicate<A, B, C, D> extends TriPredicate<A, B, C>
 	{
-		default public boolean test(A a, B b, C c) throws Throwable { return test(a, b, c, null); }
+		public default boolean test(A a, B b, C c) throws Throwable { return test(a, b, c, null); }
 		/**
 		 * Evaluates this predicate on the given arguments.
 		 * @param a the input argument
@@ -251,7 +253,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface QuadriConsumer<A, B, C, D> extends TriConsumer<A, B, C>
 	{
-		default public void accept(A a, B b, C c) throws Throwable { accept(a, b, c, null); }
+		public default void accept(A a, B b, C c) throws Throwable { accept(a, b, c, null); }
 		/**
 		 * Performs this operation on the given arguments.
 		 * @param a the input argument
@@ -274,7 +276,7 @@ public class Functions
 	@FunctionalInterface
 	public static interface QuadriFunction<A, B, C, D, R> extends TriFunction<A, B, C, R>
 	{
-		default public R apply(A a, B b, C c) throws Throwable { return apply(a, b, c, null); }
+		public default R apply(A a, B b, C c) throws Throwable { return apply(a, b, c, null); }
 		/**
 		 * Applies this function to the given arguments.
 		 * @param a the input argument

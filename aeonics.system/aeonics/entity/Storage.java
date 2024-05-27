@@ -115,7 +115,7 @@ public abstract class Storage extends Item<Storage.Type>
 	/**
 	 * Superclass for all storage entities.
 	 */
-	public static abstract class Type extends Entity
+	public abstract static class Type extends Entity
 	{
 		/**
 		 * Store some content using the specified path name.
@@ -138,14 +138,14 @@ public abstract class Storage extends Item<Storage.Type>
 		 * @param path the full path
 		 * @param content the content to store
 		 */
-		abstract public void put(String path, byte[] content);
+		public abstract void put(String path, byte[] content);
 		
 		/**
 		 * Retrieve the content of the specified final entry
 		 * @param path the full path
 		 * @return the content or null if not found
 		 */
-		abstract public byte[] get(String path);
+		public abstract byte[] get(String path);
 		
 		/**
 		 * Retrieve the content of the specified final entry as an UTF-8 String
@@ -166,21 +166,21 @@ public abstract class Storage extends Item<Storage.Type>
 		 * @param path the full path
 		 * @return true if this path exists
 		 */
-		abstract public boolean containsEntry(String path);
+		public abstract boolean containsEntry(String path);
 		
 		/**
 		 * Returns whether or not the specified path exists and is not a final entry (aka: a directory)
 		 * @param path the full path
 		 * @return true if this path exists
 		 */
-		abstract public boolean containsPath(String path);
+		public abstract boolean containsPath(String path);
 		
 		/**
 		 * Removes all entries that match the provided path. If the path targets a parent entry (a directory),
 		 * all sub-entries are removed recursively
 		 * @param path the path entry
 		 */
-		abstract public void remove(String path);
+		public abstract void remove(String path);
 		
 		/**
 		 * Lists all final entries (files only) that start with the provided path.
@@ -193,7 +193,7 @@ public abstract class Storage extends Item<Storage.Type>
 		 * @param path the path entry
 		 * @return the list of matching entries
 		 */
-		abstract public Collection<String> list(String path);
+		public abstract Collection<String> list(String path);
 		
 		/**
 		 * Lists all direct sub-entries of the provided path.
@@ -206,12 +206,12 @@ public abstract class Storage extends Item<Storage.Type>
 		 * @param path the path entry
 		 * @return the list of direct sub-entries
 		 */
-		abstract public Collection<String> tree(String path);
+		public abstract Collection<String> tree(String path);
 		
 		/**
 		 * Removes all entries in this store
 		 */
-		abstract public void clear();
+		public abstract void clear();
 		
 		/**
 		 * Copies all entries from this storage to another storage
@@ -234,6 +234,7 @@ public abstract class Storage extends Item<Storage.Type>
 		/**
 		 * Hardcoded category to the {@link Storage} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Storage.class); }
 	}
 	
@@ -303,7 +304,7 @@ public abstract class Storage extends Item<Storage.Type>
 					try( Stream<Path> files = Files.walk(p) )
 					{
 						files
-							.filter((f) -> { return !f.equals(root); })
+							.filter((f) -> !f.equals(root))
 							.map(Path::toFile)
 					        .sorted(Comparator.reverseOrder())
 					        .forEach(java.io.File::delete);
@@ -366,7 +367,7 @@ public abstract class Storage extends Item<Storage.Type>
 				try( Stream<Path> files = Files.walk(root) )
 				{
 					files
-						.filter((p) -> { return !p.equals(root); })
+						.filter((p) -> !p.equals(root))
 				        .map(Path::toFile)
 				        .sorted(Comparator.reverseOrder())
 				        .forEach(java.io.File::delete);
@@ -379,6 +380,7 @@ public abstract class Storage extends Item<Storage.Type>
 		protected Supplier<? extends File.Type> defaultCreator() { return File.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends File.Type> template()
 		{
 			return (Template<File.Type>) super.template()
@@ -482,6 +484,7 @@ public abstract class Storage extends Item<Storage.Type>
 		protected Supplier<? extends Memory.Type> defaultCreator() { return Memory.Type::new; }
 		
 		@SuppressWarnings("unchecked")
+		@Override
 		public Template<? extends Memory.Type> template()
 		{
 			return (Template<Memory.Type>) super.template()

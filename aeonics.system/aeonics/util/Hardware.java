@@ -17,11 +17,15 @@ import aeonics.manager.Logger;
  */
 public class Hardware
 {
+	private Hardware() { /* no instances */ }
+	
 	/**
 	 * CPU
 	 */
 	public static class CPU
 	{
+		private CPU() { /* no instances */ }
+		
 		/**
 		 * System bean
 		 */
@@ -48,11 +52,11 @@ public class Hardware
 			
 			// >= JRE14
 			try { return (double) os.getClass().getMethod("getCpuLoad").invoke(os); }
-			catch (Exception e) { }
+			catch (Exception e) { /* ignore */ }
 			
 			// < JRE14
 			try { return (double) os.getClass().getMethod("getSystemCpuLoad").invoke(os); }
-			catch (Exception e) { }
+			catch (Exception e) { /* ignore */ }
 			
 			return 0.0;
 		}
@@ -60,27 +64,27 @@ public class Hardware
 		/**
 		 * Number of cores
 		 */
-		static final int cores = os.getAvailableProcessors();
+		static final int CORES = os.getAvailableProcessors();
 		/**
 		 * Returns the number of processors available to the Java virtual machine.
 		 * @return the number of processors available to the Java virtual machine
 		 */
 		public static int cores()
 		{
-			return cores;
+			return CORES;
 		}
 		
 		/**
 		 * Process PID
 		 */
-		static final long pid = ProcessHandle.current().pid();
+		static final long PID = ProcessHandle.current().pid();
 		/**
 		 * Returns the native process ID of the Java virtual machine process.
 		 * @return the native process ID of the Java virtual machine process
 		 */
 		public static long pid()
 		{
-			return pid;
+			return PID;
 		}
 		
 		/**
@@ -98,10 +102,12 @@ public class Hardware
 	 */
 	public static class RAM
 	{
+		private RAM() { /* no instances */ }
+		
 		/**
 		 * System bean
 		 */
-		static final MemoryMXBean ram = (MemoryMXBean) ManagementFactory.getMemoryMXBean();
+		static final MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
 		
 		/**
 		 * Waits for the specified amount of heap memory to be available.
@@ -117,11 +123,11 @@ public class Hardware
 		public static void waitForSpace(long limit, long timeout)
 		{
 			long t = System.currentTimeMillis() + (timeout <= 0 ? 10_000 : timeout);
-			long l = (long) (RAM.Heap.max * 0.85) - limit;
+			long l = (long) (RAM.Heap.MAX * 0.85) - limit;
 			
 			while( RAM.Heap.used() >= l )
 			{
-				try { Thread.sleep(1); } catch(InterruptedException ie) { }
+				try { Thread.sleep(1); } catch(InterruptedException ie) { /* ignore */ }
 				
 				if( System.currentTimeMillis() > t )
 				{
@@ -143,26 +149,28 @@ public class Hardware
 		 */
 		public static class Heap
 		{
+			private Heap() { /* no instances */ }
+			
 			/**
 			 * Returns the amount of used memory in bytes
 			 * @return the amount of used memory in bytes
 			 */
 			public static long used()
 			{
-				return ram.getHeapMemoryUsage().getUsed();
+				return memory.getHeapMemoryUsage().getUsed();
 			}
 			
 			/**
 			 * Max memory
 			 */
-			static final long max = ram.getHeapMemoryUsage().getMax();
+			static final long MAX = memory.getHeapMemoryUsage().getMax();
 			/**
 			 * Returns the maximum amount of memory in bytes that can be used
 			 * @return the maximum amount of memory in bytes that can be used
 			 */
 			public static long max()
 			{
-				return max;
+				return MAX;
 			}
 			
 			/**
@@ -171,7 +179,7 @@ public class Hardware
 			 */
 			public static long committed()
 			{
-				return ram.getHeapMemoryUsage().getCommitted();
+				return memory.getHeapMemoryUsage().getCommitted();
 			}
 			
 			/**
@@ -212,26 +220,28 @@ public class Hardware
 		 */
 		public static class NonHeap
 		{
+			private NonHeap() { /* no instances */ }
+			
 			/**
 			 * Returns the amount of used memory in bytes.
 			 * @return the amount of used memory in bytes
 			 */
 			public static long used()
 			{
-				return ram.getNonHeapMemoryUsage().getUsed();
+				return memory.getNonHeapMemoryUsage().getUsed();
 			}
 			
 			/**
 			 * Max memory
 			 */
-			static final long max = ram.getNonHeapMemoryUsage().getMax();
+			static final long MAX = memory.getNonHeapMemoryUsage().getMax();
 			/**
 			 * Returns the maximum amount of memory in bytes that can be used.
 			 * @return the maximum amount of memory in bytes that can be used
 			 */
 			public static long max()
 			{
-				return max;
+				return MAX;
 			}
 			
 			/**
@@ -240,7 +250,7 @@ public class Hardware
 			 */
 			public static long committed()
 			{
-				return ram.getNonHeapMemoryUsage().getCommitted();
+				return memory.getNonHeapMemoryUsage().getCommitted();
 			}
 			
 			/**
@@ -278,6 +288,8 @@ public class Hardware
 		
 		public static class Physical
 		{
+			private Physical() { /* no instances */ }
+			
 			/**
 			 * Returns the amount of free physical memory in bytes.
 			 * @return the amount of free physical memory in bytes
@@ -288,11 +300,11 @@ public class Hardware
 				
 				// >= JRE14
 				try { return (long) CPU.os.getClass().getMethod("getFreeMemorySize").invoke(CPU.os); }
-				catch (Exception e) { }
+				catch (Exception e) { /* ignore */ }
 				
 				// < JRE14
 				try { return (long) CPU.os.getClass().getMethod("getFreePhysicalMemorySize").invoke(CPU.os); }
-				catch (Exception e) { }
+				catch (Exception e) { /* ignore */ }
 				
 				return 0L;
 			}
@@ -300,18 +312,18 @@ public class Hardware
 			/**
 			 * Max memory
 			 */
-			static long max = 0;
+			static long MAX = 0;
 			static
 			{
 				// this method has changed in JRE14 so we have to use reflection
 				
 				// >= JRE14
-				try { max = (long) CPU.os.getClass().getMethod("getTotalMemorySize").invoke(CPU.os); }
+				try { MAX = (long) CPU.os.getClass().getMethod("getTotalMemorySize").invoke(CPU.os); }
 				catch (Exception e)
 				{
 					// < JRE14
-					try { max = (long) CPU.os.getClass().getMethod("getTotalPhysicalMemorySize").invoke(CPU.os); }
-					catch (Exception x) { }
+					try { MAX = (long) CPU.os.getClass().getMethod("getTotalPhysicalMemorySize").invoke(CPU.os); }
+					catch (Exception x) { /* ignore */ }
 				}
 			}
 			
@@ -321,7 +333,7 @@ public class Hardware
 			 */
 			public static long max()
 			{
-				return max;
+				return MAX;
 			}
 			
 			/**

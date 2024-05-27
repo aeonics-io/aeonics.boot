@@ -295,7 +295,8 @@ public class Parameter implements Documented
 	 * @return this
 	 */
 	public Parameter rule(String value) { this.rule = (String input) -> { return StringUtils.isComposedOf(input, value); }; return this; }
-	
+
+	@Override
 	public Data export()
 	{
 		return Documented.super.export()
@@ -310,67 +311,67 @@ public class Parameter implements Documented
 	/**
 	 * Rule for upper case A-Z
 	 */
-	public static final Predicate<String> UPPER = (String value) -> { return StringUtils.isUpper(value); };
+	public static final Predicate<String> UPPER = StringUtils::isUpper;
 	
 	/**
 	 * Rule for lower case a-z
 	 */
-	public static final Predicate<String> LOWER = (String value) -> { return StringUtils.isLower(value); };
+	public static final Predicate<String> LOWER = StringUtils::isLower;
 	
 	/**
 	 * Rule for digits 0-9
 	 */
-	public static final Predicate<String> DIGIT = (String value) -> { return StringUtils.isDigit(value); };
+	public static final Predicate<String> DIGIT = StringUtils::isDigit;
 	
 	/**
 	 * Rule for letters a-z A-Z
 	 */
-	public static final Predicate<String> ALPHA = (String value) -> { return StringUtils.isAlpha(value); };
+	public static final Predicate<String> ALPHA = StringUtils::isAlpha;
 	
 	/**
 	 * Rule for letters and digits a-z A-Z 0-9
 	 */
-	public static final Predicate<String> ALPHANUM = (String value) -> { return StringUtils.isAlphaNum(value); };
+	public static final Predicate<String> ALPHANUM = StringUtils::isAlphaNum;
 	
 	/**
 	 * Rule for letters, digits and space a-z A-Z 0-9
 	 */
-	public static final Predicate<String> ALPHANUMSPACE = (String value) -> { return StringUtils.isAlphaNum(value, true); };
+	public static final Predicate<String> ALPHANUMSPACE = (String value) -> StringUtils.isAlphaNum(value, true);
 	
 	/**
 	 * Rule for boolean
 	 */
-	public static final Predicate<String> BOOLEAN = (String value) -> { return StringUtils.isBoolean(value); };
+	public static final Predicate<String> BOOLEAN = StringUtils::isBoolean;
 	
 	/**
 	 * Rule for base64
 	 */
-	public static final Predicate<String> BASE64 = (String value) -> { return StringUtils.isBase64(value); };
+	public static final Predicate<String> BASE64 = StringUtils::isBase64;
 	
 	/**
 	 * Rule for hexa
 	 */
-	public static final Predicate<String> HEXA = (String value) -> { return StringUtils.isHexa(value); };
+	public static final Predicate<String> HEXA = StringUtils::isHexa;
 	
 	/**
 	 * Rule for integer
 	 */
-	public static final Predicate<String> INTEGER = (String value) -> { return StringUtils.isInteger(value); };
+	public static final Predicate<String> INTEGER = StringUtils::isInteger;
 	
 	/**
 	 * Rule for floating point number
 	 */
-	public static final Predicate<String> FLOAT = (String value) -> { return StringUtils.isFloatingPoint(value); };
+	public static final Predicate<String> FLOAT = StringUtils::isFloatingPoint;
 	
 	/**
 	 * Rule for routing path
 	 */
-	public static final Predicate<String> PATH = (String value) -> { return StringUtils.isPath(value); };
+	public static final Predicate<String> PATH = StringUtils::isPath;
 	
 	/**
 	 * Rule for routing path with wildcards
 	 */
-	public static final Predicate<String> WILDCARD_PATH = (String value) -> { return StringUtils.isWildcardPath(value); };
+	public static final Predicate<String> WILDCARD_PATH = StringUtils::isWildcardPath;
 	
 	/**
 	 * Rule for entity id
@@ -380,15 +381,15 @@ public class Parameter implements Documented
 	/**
 	 * Rule for email address
 	 */
-	public static final Predicate<String> EMAIL = (String value) -> { return StringUtils.isEmailSimple(value); };
+	public static final Predicate<String> EMAIL = StringUtils::isEmailSimple;
 	
 	/**
 	 * Rule for file name
 	 */
-	public static final Predicate<String> FILENAME = (String value) -> { return StringUtils.isComposedOf(value, "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789_."); };
+	public static final Predicate<String> FILENAME = (String value) -> StringUtils.isComposedOf(value, "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789_.");
 	
 	/**
 	 * Rule for URL
 	 */
-	public static final Predicate<String> URL = (String value) -> { return StringUtils.isUrlSimple(value); };
+	public static final Predicate<String> URL = StringUtils::isUrlSimple;
 }

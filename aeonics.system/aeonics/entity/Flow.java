@@ -15,17 +15,22 @@ public class Flow extends Action
 {
 	public static class Type extends Action.Type
 	{
+		@Override
 		public Map<String, Message> accept(Message message, String input, Set<String> outputs)
 		{
 			// TODO : implement flow as action
 			throw new RuntimeException("Not implemented");
 		}
 	}
-	
+
+	@Override
 	protected Class<? extends Flow.Type> defaultTarget() { return Flow.Type.class; }
+	@Override
 	protected Supplier<? extends Flow.Type> defaultCreator() { return Flow.Type::new; }
+	@Override
 	protected Class<? extends Flow> category() { return Flow.class; }
-	
+
+	@Override
 	public Action.Template template()
 	{
 		return super.template()

@@ -31,7 +31,7 @@ public abstract class Executor extends Manager.Type
 	 * @param task the task to run
 	 * @return the task object to eventually chain or cancel operations
 	 */
-	public Task<Void> priority(Runnable task) { return priority(() -> { task.run(); return null; }); };
+	public Task<Void> priority(Runnable task) { return priority(() -> { task.run(); return null; }); }
 	
 	/**
 	 * Schedules the specified task to run in priority. 
@@ -49,7 +49,7 @@ public abstract class Executor extends Manager.Type
 	 * @param task the task to run
 	 * @return the task object to eventually chain or cancel operations
 	 */
-	public Task<Void> normal(Runnable task) { return normal(() -> { task.run(); return null; }); };
+	public Task<Void> normal(Runnable task) { return normal(() -> { task.run(); return null; }); }
 	
 	/**
 	 * Schedules the specified task to run.
@@ -67,7 +67,7 @@ public abstract class Executor extends Manager.Type
 	 * @param task the task to run
 	 * @return the task object to eventually chain or cancel operations
 	 */
-	public Task<Void> background(Runnable task) { return background(() -> { task.run(); return null; }); };
+	public Task<Void> background(Runnable task) { return background(() -> { task.run(); return null; }); }
 	
 	/**
 	 * Schedules the specified task to run in the background.
@@ -86,7 +86,7 @@ public abstract class Executor extends Manager.Type
 	 * @param task the task to run
 	 * @return the task object to eventually chain or cancel operations
 	 */
-	public Task<Void> io(Runnable task) { return io(() -> { task.run(); return null; }); };
+	public Task<Void> io(Runnable task) { return io(() -> { task.run(); return null; }); }
 	
 	/**
 	 * Schedules the specified I/O task to run.
@@ -256,8 +256,8 @@ public abstract class Executor extends Manager.Type
 		 */
 		public Task<T> or(Consumer<Throwable> task)
 		{
-			if( executor == null ) return new Task<T>(future.handle((v, e) -> { if( e != null ) { task.accept((Throwable) e); return null; } else return v; }));
-			return new Task<T>(future.handleAsync((v, e) -> { if( e != null ) { task.accept((Throwable) e); return null; } else return v; }, executor), executor);
+			if( executor == null ) return new Task<T>(future.handle((v, e) -> { if( e != null ) { task.accept(e); return null; } else return v; }));
+			return new Task<T>(future.handleAsync((v, e) -> { if( e != null ) { task.accept(e); return null; } else return v; }, executor), executor);
 		}
 		
 		/**
@@ -280,9 +280,9 @@ public abstract class Executor extends Manager.Type
 		 */
 		public Task<T> or(Function<Throwable, ? extends T> task)
 		{
-			if( executor == null ) return new Task<T>(future.handle((v, e) -> { if( e != null ) return task.apply((Throwable) e); else return v; }));
+			if( executor == null ) return new Task<T>(future.handle((v, e) -> { if( e != null ) return task.apply(e); else return v; }));
 			return new Task<T>(future.handleAsync((v, e) -> { 
-				if( e != null ) return task.apply((Throwable) e); else return v; 
+				if( e != null ) return task.apply(e); else return v; 
 				}, executor), executor);
 		}
 		

@@ -118,7 +118,8 @@ public abstract class Origin extends Item<Origin.Type>
 			outputs.add(channel);
 			return this;
 		}
-		
+
+		@Override
 		public Data export()
 		{
 			Data o = Data.map();
@@ -151,7 +152,7 @@ public abstract class Origin extends Item<Origin.Type>
 			// to avoid creating iterator instances
 			
 			Tuple<List<Data>, Relationship> r = this.relationships().get("topics");
-			if( r == null || r.a.size() == 0 ) return;
+			if( r == null || r.a.isEmpty() ) return;
 			
 			if( r.a.size() == 1 )
 			{
@@ -188,7 +189,7 @@ public abstract class Origin extends Item<Origin.Type>
 					}
 				}
 				
-				if( matches.size() == 0 )
+				if( matches.isEmpty() )
 				{
 					Manager.of(Logger.class).severe("DISCARD", "MESSAGE DISCARDED");
 					// TODO : discard ?
@@ -319,13 +320,15 @@ public abstract class Origin extends Item<Origin.Type>
 		/**
 		 * Hardcoded category to the {@link Origin} class
 		 */
+		@Override
 		public final String category() { return StringUtils.toLowerCase(Origin.class); }
 	}
 	
 	protected Class<? extends Origin.Type> defaultTarget() { return Origin.Type.class; }
 	protected Supplier<? extends Origin.Type> defaultCreator() { return Origin.Type::new; }
 	protected Class<? extends Origin> category() { return Origin.class; }
-	
+
+	@Override
 	public Origin.Template template()
 	{
 		Origin.Template t = new Origin.Template(target(), this.getClass())
@@ -333,6 +336,7 @@ public abstract class Origin extends Item<Origin.Type>
 			.builder((data, instance) -> { Registry.add(instance); });
 		return (Origin.Template) Factory.add(t);
 	}
+	
 	// =========================================
 	//
 	// BACKGROUND ORIGIN
@@ -372,7 +376,8 @@ public abstract class Origin extends Item<Origin.Type>
 		 * A reference to the thread in which this Origin is running.
 		 */
 		private Task<Void> task = null;
-		
+
+		@Override
 		public void start()
 		{
 			synchronized(this)
@@ -397,14 +402,15 @@ public abstract class Origin extends Item<Origin.Type>
 						{
 							// in case there was an error in run() do not loop too fast
 							try { Thread.sleep(1000); }
-							catch(InterruptedException e) { }
+							catch(InterruptedException e) { break; }
 						}
 					}
 					stopped(true);
 				});
 			}
 		}
-		
+
+		@Override
 		public void stop()
 		{
 			synchronized(this)
@@ -458,7 +464,8 @@ public abstract class Origin extends Item<Origin.Type>
 		 */
 		@SuppressWarnings("unchecked")
 		public <T extends NetworkServer> T connect(Supplier<Network.Server> connecter) { this.connect = connecter; return (T) this; }
-		
+
+		@Override
 		public void start()
 		{
 			synchronized(this)
@@ -506,7 +513,8 @@ public abstract class Origin extends Item<Origin.Type>
 				}
 			}
 		}
-		
+
+		@Override
 		public void stop()
 		{
 			synchronized(this)
@@ -514,7 +522,7 @@ public abstract class Origin extends Item<Origin.Type>
 				stopping(true);
 				if( server != null )
 				{
-					try { server.close(); } catch(Exception e) { }
+					try { server.close(); } catch(Exception e) { /* ignore */ }
 				}
 				stopped(true);
 			}
@@ -563,7 +571,8 @@ public abstract class Origin extends Item<Origin.Type>
 		 */
 		@SuppressWarnings("unchecked")
 		public <T extends NetworkClient> T connect(Supplier<Network.Connection> connecter) { this.connect = connecter; return (T) this; }
-		
+
+		@Override
 		public void start()
 		{
 			synchronized(this)
@@ -611,7 +620,8 @@ public abstract class Origin extends Item<Origin.Type>
 				}
 			}
 		}
-		
+
+		@Override
 		public void stop()
 		{
 			synchronized(this)
@@ -619,7 +629,7 @@ public abstract class Origin extends Item<Origin.Type>
 				stopping(true);
 				if( connection != null )
 				{
-					try { connection.close(); } catch(Exception e) { }
+					try { connection.close(); } catch(Exception e) { /* ignore */ }
 				}
 				stopped(true);
 			}
