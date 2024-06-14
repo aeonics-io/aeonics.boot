@@ -28,9 +28,8 @@ It emphasizes a zero-dependency architecture for enhanced security, supports
 asynchronous operations for better load management, and encourages no-code, 
 reusable functions for business agility.
 
-This repository defines the global behavior of the system and the base 
-principles that plugins shall follow. It is the boot loader of the application 
-but does not provide an implementation.
+This repository is the boot loader of the application but does not provide an 
+implementation.
 
 ## Getting Started
 
@@ -45,13 +44,13 @@ the plain simple standard and out-of-the-box `javac`.
 
 ```shell
 javac -source 11 -target 11 -nowarn -XDignore.symbol.file \
-      -d aeonics.system/bin \
+      -d aeonics.boot/bin \
       --module-source-path . \
-      --module aeonics.system
+      --module aeonics.boot
 
 jar -c --file=ae.jar \
     --main-class=aeonics.Boot \
-    -C aeonics.system/bin/aeonics.system \
+    -C aeonics.boot/bin/aeonics.boot \
     .
 ```
 
@@ -64,7 +63,7 @@ nothing is yet as effective as the plain old `java` command.
 java -DSYSTEM_PLUGIN_PATH=plugins \
      -DMANAGER_LOGGER_LEVEL=800 \
      --module-path ae.jar \
-     --module aeonics.system/aeonics.Boot
+     --module aeonics.boot/aeonics.Boot
 ```
 
 ## Contributing

@@ -1,4 +1,4 @@
-package aeonics.util;
+package aeonics;
 
 import java.net.URLStreamHandler;
 import java.net.URLStreamHandlerFactory;

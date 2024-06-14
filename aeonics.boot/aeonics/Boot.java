@@ -1,12 +1,9 @@
 package aeonics;
 
+import java.io.PrintStream;
 import java.lang.management.ManagementFactory;
 import java.net.URL;
-
-import aeonics.manager.Lifecycle;
-import aeonics.manager.Logger;
-import aeonics.manager.Manager;
-import aeonics.util.Protocols;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * This is the main entry point of the system
@@ -27,7 +24,7 @@ public class Boot
 	/** 
 	 * This is the current version of the system.
 	 */
-	public static final String VERSION = "0.1-alpha";
+	public static final String VERSION = "0.2-beta";
 	
 	/** 
 	 * This is the main thread of the application.
@@ -84,9 +81,14 @@ public class Boot
 			// there can only be one stream handler factory
 			URL.setURLStreamHandlerFactory(new Protocols());
 			
-			Logger.CONSOLE.info(Boot.class, "Aeonics {} starting.", Boot.VERSION);
-			start();
-			Logger.CONSOLE.info(Boot.class, "Complete.");
+			PrintStream out = System.out;
+			out.println("{\"date\": " + System.currentTimeMillis() + ", \"level\": 800, \"type\": \"aeonics.Boot\", \"message\": \"Aeonics " + Boot.VERSION + " starting.\"}");
+			
+			Plugin.initialize();
+			Runnable r = spark.get();
+			if( r != null ) r.run();
+			
+			out.println("{\"date\": " + System.currentTimeMillis() + ", \"level\": 800, \"type\": \"aeonics.Boot\", \"message\": \"Complete.\"}");
 		}
 		catch(Throwable e)
 		{
@@ -96,39 +98,19 @@ public class Boot
 		}
 	}
 	
-	private static void start()
+	/**
+	 * System igniter to start the application.
+	 */
+	private final static AtomicReference<Runnable> spark = new AtomicReference<Runnable>(null);
+	
+	/**
+	 * Sets the system spark function to trigger the application start once all plugins are loaed.
+	 * <p>First come, first served. Only one spark function is allowed.</p>
+	 * <p>When the spark function returns, the system shuts down.</p>
+	 * @param value the system spark function
+	 */
+	public static void spark(Runnable value)
 	{
-		// =============================
-		// TEMPORARY CONSOLE LOGGER
-		// =============================
-		
-		String level = System.getProperty("AEONICS_MANAGER_LOGGER_LEVEL");
-		if( level == null || level.isBlank() ) level = System.getenv("AEONICS_MANAGER_LOGGER_LEVEL");
-		try { Integer.parseInt(level); } catch(Exception e) { level = "700"; }
-		int initialLevel = Integer.parseInt(level);
-		System.setProperty("AEONICS_MANAGER_LOGGER_LEVEL", ""+initialLevel);
-
-		Logger.CONSOLE.level(initialLevel);
-		Manager.set(Logger.class, Logger.CONSOLE);
-		
-		// =============================
-		// LOAD PLUGINS
-		// =============================
-		
-		Plugin.Loader.load();
-		
-		// =============================
-		// LIFECYCLE BOOT
-		// =============================
-		
-		Lifecycle lifecycle = Manager.of(Lifecycle.class);
-		if( lifecycle == null )
-		{
-			Manager.of(Logger.class).severe(Lifecycle.class, "Missing required implementation");
-			return;
-		}
-		lifecycle.boot();
-		
-		// when the lifecycle.boot() returns, it means we are shutting down
+		spark.compareAndSet(null, value);
 	}
 }
