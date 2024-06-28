@@ -5,7 +5,6 @@ import java.lang.module.ModuleDescriptor;
 import java.lang.module.ModuleFinder;
 import java.lang.module.ModuleReference;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -13,7 +12,6 @@ import java.util.ServiceLoader;
 import java.util.ServiceLoader.Provider;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -46,7 +44,6 @@ import java.util.stream.Collectors;
  *         }));
  *     }
  * }</pre>
- * @see Lifecycle
  */
 public abstract class Plugin
 {
@@ -56,6 +53,18 @@ public abstract class Plugin
 	 * @return the plugin name
 	 */
 	public final String name() { return this.getClass().getModule().getName(); }
+	
+	/**
+	 * Returns this plugin summary.
+	 * @return the plugin summary
+	 */
+	abstract public String summary();
+	
+	/**
+	 * Returns this plugin description.
+	 * @return the plugin description
+	 */
+	abstract public String description();
 	
 	/**
 	 * This method will be called by the lifecycle manager after all required dependencies
