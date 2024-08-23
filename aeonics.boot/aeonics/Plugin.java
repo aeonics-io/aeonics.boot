@@ -6,11 +6,9 @@ import java.lang.module.ModuleFinder;
 import java.lang.module.ModuleReference;
 import java.nio.file.Paths;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.ServiceLoader.Provider;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -58,20 +56,20 @@ public abstract class Plugin
 	 * Returns this plugin summary.
 	 * @return the plugin summary
 	 */
-	abstract public String summary();
+	public abstract String summary();
 	
 	/**
 	 * Returns this plugin description.
 	 * @return the plugin description
 	 */
-	abstract public String description();
+	public abstract String description();
 	
 	/**
 	 * This method will be called by the lifecycle manager after all required dependencies
 	 * are met. You should register your callback functions for other lifecycle events in this
 	 * method.
 	 */
-	public abstract void start();
+	protected abstract void start();
 	
 	// =========================================
 	//
@@ -79,7 +77,7 @@ public abstract class Plugin
 	//
 	// =========================================
 	
-	private static Set<String> plugins = new HashSet<>();
+	private static List<Plugin> plugins = null;
 	private static ModuleLayer pluginLayer = null;
 	private static AtomicBoolean initialized = new AtomicBoolean(false);
 	
@@ -112,16 +110,17 @@ public abstract class Plugin
 			.boot()
 			.defineModulesWithManyLoaders(pluginsConfiguration, Plugin.class.getClassLoader());
 
-		List<Plugin> services = ServiceLoader
+		plugins = ServiceLoader
 	        .load(pluginLayer, Plugin.class)
 	        .stream()
 	        .map(Provider::get)
 	        .collect(Collectors.toList());
 		
-		services
-			.stream()
-			.peek(p -> plugins.add(p.getClass().getModule().getName()))
+		plugins
 			.forEach(p -> { try { p.start(); } catch(Exception e) { e.printStackTrace(); } });
+		
+		// add the boot plugin to the list
+		plugins.add(Boot.INSTANCE);
 	}
 	
 	/**
@@ -134,8 +133,8 @@ public abstract class Plugin
 	 * Returns the list of all loaded plugins
 	 * @return the list of all loaded plugins
 	 */
-	public static Set<String> all()
+	public static List<Plugin> all()
 	{
-		return Collections.unmodifiableSet(plugins);
+		return Collections.unmodifiableList(plugins);
 	}
 }

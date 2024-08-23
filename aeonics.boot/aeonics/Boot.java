@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * This is the main entry point of the system
  */
-public class Boot 
+public class Boot extends Plugin
 {
 	/** 
 	 * This is the first static initialization time in ms.
@@ -24,12 +24,17 @@ public class Boot
 	/** 
 	 * This is the current version of the system.
 	 */
-	public static final String VERSION = "0.2-beta";
+	public static final String VERSION = "1.0";
 	
 	/** 
 	 * This is the main thread of the application.
 	 */
 	public static final Thread MAIN = Thread.currentThread();
+	
+	/** 
+	 * This is the main thread of the application.
+	 */
+	public static final Boot INSTANCE = new Boot();
 	
 	/**
 	 * These are the author credits. This must remain untouched and appear at application start.
@@ -52,29 +57,52 @@ public class Boot
 	 */
 	public static void main(String[] args)
 	{
+		if( args.length > 0 && (args[0].equals("-h") || args[0].equals("--help") || args[0].equals("-?")) )
+		{
+			System.out.println("Aeonics version " + VERSION +
+				"\n Usage with system properties:" +
+				"\n -DAEONICS_MANAGER_LOGGER_LEVEL=   The log level of the system" +
+				"\n -DAEONICS_PLUGIN_LOADER_PATH=     The plugin folder path" +
+				"\n" +
+				"\nUsage with environment variables:" + 
+				"\n AEONICS_MANAGER_LOGGER_LEVEL      The log level of the system" +
+				"\n AEONICS_PLUGIN_LOADER_PATH        The plugin folder path" +
+				"\n" +
+				"\nDefaults:" + 
+				"\n AEONICS_MANAGER_LOGGER_LEVEL:     700" +
+				"\n AEONICS_PLUGIN_LOADER_PATH:       plugins" +
+				"\n" + 
+				"Other specific properties may be required for some other plugins or managers");
+			return;
+		}
+		else
+			INSTANCE.start();
+	}
+	
+	/**
+	 * System igniter to start the application.
+	 */
+	private final static AtomicReference<Runnable> spark = new AtomicReference<Runnable>(null);
+	
+	/**
+	 * Sets the system spark function to trigger the application start once all plugins are loaed.
+	 * <p>First come, first served. Only one spark function is allowed.</p>
+	 * <p>When the spark function returns, the system shuts down.</p>
+	 * @param value the system spark function
+	 */
+	public static void spark(Runnable value)
+	{
+		spark.compareAndSet(null, value);
+	}
+	
+	public String summary() { return "System boot plugin " + VERSION; }
+	public String description() { return "This minimal boot plugin is responsible to start the system and load the plugins."; }
+	protected void start()
+	{
 		System.out.println(CREDITS);
 		
 		try
 		{
-			if( args.length > 0 && (args[0].equals("-h") || args[0].equals("--help") || args[0].equals("-?")) )
-			{
-				System.out.println("Aeonics version " + VERSION +
-					"\n Usage with system properties:" +
-					"\n -DAEONICS_MANAGER_LOGGER_LEVEL=   The log level of the system" +
-					"\n -DAEONICS_PLUGIN_LOADER_PATH=     The plugin folder path" +
-					"\n" +
-					"\nUsage with environment variables:" + 
-					"\n AEONICS_MANAGER_LOGGER_LEVEL      The log level of the system" +
-					"\n AEONICS_PLUGIN_LOADER_PATH        The plugin folder path" +
-					"\n" +
-					"\nDefaults:" + 
-					"\n AEONICS_MANAGER_LOGGER_LEVEL:     700" +
-					"\n AEONICS_PLUGIN_LOADER_PATH:       plugins" +
-					"\n" + 
-					"Other specific properties may be required for some other plugins or managers");
-				return;
-			}
-			
 			// we should set this first because it is static-final used in sun.*
 			System.setProperty("jdk.tls.ephemeralDHKeySize", "2048");
 			
@@ -96,21 +124,5 @@ public class Boot
 			e.printStackTrace(System.err);
 			System.exit(1);
 		}
-	}
-	
-	/**
-	 * System igniter to start the application.
-	 */
-	private final static AtomicReference<Runnable> spark = new AtomicReference<Runnable>(null);
-	
-	/**
-	 * Sets the system spark function to trigger the application start once all plugins are loaed.
-	 * <p>First come, first served. Only one spark function is allowed.</p>
-	 * <p>When the spark function returns, the system shuts down.</p>
-	 * @param value the system spark function
-	 */
-	public static void spark(Runnable value)
-	{
-		spark.compareAndSet(null, value);
 	}
 }
