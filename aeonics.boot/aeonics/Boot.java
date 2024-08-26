@@ -32,7 +32,7 @@ public class Boot extends Plugin
 	public static final Thread MAIN = Thread.currentThread();
 	
 	/** 
-	 * This is the main thread of the application.
+	 * This is the boot plugin instance.
 	 */
 	public static final Boot INSTANCE = new Boot();
 	
@@ -62,15 +62,15 @@ public class Boot extends Plugin
 			System.out.println("Aeonics version " + VERSION +
 				"\n Usage with system properties:" +
 				"\n -DAEONICS_MANAGER_LOGGER_LEVEL=   The log level of the system" +
-				"\n -DAEONICS_PLUGIN_LOADER_PATH=     The plugin folder path" +
+				"\n -DAEONICS_PLUGIN_PATH=            The plugin folder path" +
 				"\n" +
 				"\nUsage with environment variables:" + 
 				"\n AEONICS_MANAGER_LOGGER_LEVEL      The log level of the system" +
-				"\n AEONICS_PLUGIN_LOADER_PATH        The plugin folder path" +
+				"\n AEONICS_PLUGIN_PATH               The plugin folder path" +
 				"\n" +
 				"\nDefaults:" + 
 				"\n AEONICS_MANAGER_LOGGER_LEVEL:     700" +
-				"\n AEONICS_PLUGIN_LOADER_PATH:       plugins" +
+				"\n AEONICS_PLUGIN_PATH:              plugins" +
 				"\n" + 
 				"Other specific properties may be required for some other plugins or managers");
 			return;

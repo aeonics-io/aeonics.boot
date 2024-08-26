@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  * <p>Example plugin implementation:</p>
  * <pre>public class MyPlugin {
  *     public void start() {
- *         Manager.of(Lifecycle.class).on(Lifecycle.Phase.LOAD, Callback.once(() -&gt; {
+ *         Lifecycle.on(Lifecycle.Phase.LOAD, Callback.once(() -&gt; {
  *             ...
  *         }));
  *     }
@@ -88,8 +88,8 @@ public abstract class Plugin
 	{
 		if( !initialized.compareAndSet(false, true) ) return;
 		
-		String path = System.getProperty("AEONICS_PLUGIN_LOADER_PATH");
-		if( path == null || path.isBlank() ) path = System.getenv("AEONICS_PLUGIN_LOADER_PATH");
+		String path = System.getProperty("AEONICS_PLUGIN_PATH");
+		if( path == null || path.isBlank() ) path = System.getenv("AEONICS_PLUGIN_PATH");
 		if( path == null || path.isBlank() ) path = "plugins";
 		
 		ModuleFinder pluginsFinder = ModuleFinder.of(Paths.get(path));
