@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.ServiceLoader.Provider;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -94,13 +95,13 @@ public abstract class Plugin
 		
 		ModuleFinder pluginsFinder = ModuleFinder.of(Paths.get(path));
 		
-		List<String> pluginNames = pluginsFinder
+		Set<String> pluginNames = pluginsFinder
 	        .findAll()
 	        .stream()
 	        .map(ModuleReference::descriptor)
 	        .map(ModuleDescriptor::name)
-	        .collect(Collectors.toList());
-
+	        .collect(Collectors.toSet());
+		
 		Configuration pluginsConfiguration = ModuleLayer
 	        .boot()
 	        .configuration()

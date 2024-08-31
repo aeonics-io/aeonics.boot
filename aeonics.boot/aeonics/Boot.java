@@ -109,6 +109,7 @@ public class Boot extends Plugin
 			// there can only be one stream handler factory
 			URL.setURLStreamHandlerFactory(new Protocols());
 			
+			// in case System.out is replaced
 			PrintStream out = System.out;
 			out.println("{\"date\": " + System.currentTimeMillis() + ", \"level\": 800, \"type\": \"aeonics.Boot\", \"message\": \"Aeonics " + Boot.VERSION + " starting.\"}");
 			
