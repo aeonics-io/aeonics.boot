@@ -36,7 +36,9 @@ import java.util.stream.Collectors;
  * The {@link #start()} method will be called when all plugins are preloaded in the system.</p>
  * 
  * <p>Example plugin implementation:</p>
- * <pre>public class MyPlugin {
+ * <pre>public class MyPlugin extends Plugin {
+ *     public String summary() { return "My Plugin v1.0"; }
+ *     public String description() { return "This is my plugin"; }
  *     public void start() {
  *         Lifecycle.on(Lifecycle.Phase.LOAD, Callback.once(() -&gt; {
  *             ...
