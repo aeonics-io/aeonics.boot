@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  * 
  * <p>Example module declaration:</p>
  * <pre>module my.module {
- *     requires aeonics.system;
+ *     requires aeonics.boot;
  *     provides aeonics.Plugin with my.MyPlugin;
  * }</pre>
  * 
