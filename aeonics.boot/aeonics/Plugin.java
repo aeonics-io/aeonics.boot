@@ -111,7 +111,7 @@ public abstract class Plugin
 
 		pluginLayer = ModuleLayer
 			.boot()
-			.defineModulesWithManyLoaders(pluginsConfiguration, Plugin.class.getClassLoader());
+			.defineModulesWithManyLoaders(pluginsConfiguration, new SharedPluginClassLoader());
 
 		plugins = ServiceLoader
 	        .load(pluginLayer, Plugin.class)
@@ -139,5 +139,60 @@ public abstract class Plugin
 	public static List<Plugin> all()
 	{
 		return Collections.unmodifiableList(plugins);
+	}
+	
+	// =========================================
+	//
+	// PLUGIN CLASS LOADER
+	//
+	// =========================================
+	
+	/**
+	 * This custom ClassLoader will lookup "shared" classes in modules that are not recognized as a Plugin.
+	 */
+	private static class SharedPluginClassLoader extends ClassLoader
+	{
+		public SharedPluginClassLoader()
+		{
+			super(Plugin.class.getClassLoader());
+		}
+		
+		private ThreadLocal<String> itself = new ThreadLocal<String>();
+		
+		@Override
+		protected Class<?> findClass(String name) throws ClassNotFoundException 
+		{
+			try { return super.findClass(name); }
+			catch(ClassNotFoundException e)
+			{
+				if( name.equals(itself.get()) )
+					throw e;
+				
+				for( Module m : getModuleLayer().modules() )
+				{
+					boolean isPlugin = false;
+					for( Plugin p : plugins )
+					{
+						if( p.name().equals(m.getName()) )
+						{
+							isPlugin = true;
+							break;
+						}
+					}
+					
+					if( !isPlugin )
+					{
+						try
+						{
+							itself.set(name);
+							return m.getClassLoader().loadClass(name);
+						}
+						catch(ClassNotFoundException x) { /* ignore */ }
+						finally { itself.remove(); }
+					}
+				}
+				throw e;
+			}
+		}
 	}
 }
