@@ -1,18 +1,11 @@
 
 The Aeonics software is licensed under two distinct licenses depending on the
-advertized product as either the `Nucleus Runtime` or the 
-`Bloodstream Enterprise Suite`.
+intended usage:
 
-The explicit mention of the product and licensing is defined per 
-project or per plugin and applies to the entire code and features 
-available in that project or plugin.
+- `Aeonics Source Available License` (ASAL) for personal use.
+- `Aeonics Commercial Software License` (ACSL) for commercial use.
 
-The **Nucleus Runtime** is dual licensed under the latest
-`Aeonics Source Available License` (ASAL) for personal use, and under
-the latest `Aeonics Commercial Software License` (ACSL) for commercial use.
-
-The **Bloodstream Enterprise Suite** is distributed under the latest 
-`Aeonics Commercial Software License` (ACSL).
+Personal or commercial use is defined in the license definitions.
 
 ---
 

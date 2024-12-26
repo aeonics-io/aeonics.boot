@@ -8,15 +8,13 @@ Aeonics introduces a Java-based, cloud-native framework designed for scalable
 cell-based architectures. It offers a lightweight, fast, and adaptable runtime 
 environment suited for both edge devices and massive cloud infrastructures.
 
-The system is composed of the `Nucleus Runtime` which is the core of the system.
-Everything else takes the form of plugins to bring additional functionalities 
-to the system.
-
-Some advanced plugins are branded under the name `Bloodstream Enterprise Suite`.
+The system is articulated around a generic `boot` loader which is the starting 
+point of the system. Everything else takes the form of plugins to bring 
+additional functionalities to the system.
 
 ## Objective
 
-The objective of the Nucleus Runtime is to provide a dynamic, secure, modular, 
+The objective of the Aeonics software is to provide a dynamic, secure, modular, 
 and efficient runtime solution that supports real-time modifications and robust 
 security measures. It aims to facilitate seamless and scalable deployments 
 across diverse environments whilst keeping the footprint of the system minimal.
