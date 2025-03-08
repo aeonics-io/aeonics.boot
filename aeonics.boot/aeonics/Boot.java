@@ -99,7 +99,9 @@ public class Boot extends Plugin
 	public String description() { return "This minimal boot plugin is responsible to start the system and load the plugins."; }
 	protected void start()
 	{
-		System.out.println(CREDITS);
+		// in case System.out is replaced
+		PrintStream out = System.out;
+		out.println(CREDITS);
 		
 		try
 		{
@@ -109,8 +111,6 @@ public class Boot extends Plugin
 			// there can only be one stream handler factory
 			URL.setURLStreamHandlerFactory(new Protocols());
 			
-			// in case System.out is replaced
-			PrintStream out = System.out;
 			out.println("{\"date\": " + System.currentTimeMillis() + ", \"level\": 800, \"type\": \"aeonics.Boot\", \"message\": \"Aeonics " + Boot.VERSION + " starting.\"}");
 			
 			Plugin.initialize();
@@ -122,7 +122,7 @@ public class Boot extends Plugin
 		catch(Throwable e)
 		{
 			while( e.getCause() != null ) e = e.getCause();
-			e.printStackTrace(System.err);
+			e.printStackTrace(out);
 			System.exit(1);
 		}
 	}
