@@ -17,4 +17,5 @@ module aeonics.boot
 	 * the application with a command line '--add-modules'.
 	 */
 	requires java.sql;
+	requires java.sql.rowset;
 }

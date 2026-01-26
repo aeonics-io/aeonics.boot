@@ -2,16 +2,16 @@
 The Aeonics software is licensed under two distinct licenses depending on the
 intended usage:
 
-- `Aeonics Source Available License` (ASAL) for personal use.
+- `Aeonics Source Available License` (ASAL) for personal or evaluation use.
 - `Aeonics Commercial Software License` (ACSL) for commercial use.
 
 Personal or commercial use is defined in the license definitions.
 
 ---
 
-# AEONICS SOURCE AVAILABLE LICENSE (ASAL) v0.1
+# AEONICS SOURCE AVAILABLE LICENSE (ASAL) v0.2
 
-*Last updated: April 10, 2024*
+*Last updated: October 7, 2025*
 
 ## Acceptance
 
@@ -32,7 +32,7 @@ or professional activities.
 You may not make the functionality of the software or a modified version 
 available to third parties as a service, or distribute the software or a 
 modified version in a manner that makes the functionality of the software 
-available to third parties except for personal use. 
+available to third parties except for personal use or evaluation purposes. 
 
 Making the functionality of the software or modified version available to 
 third parties includes, without limitation, enabling third parties to interact 
@@ -124,27 +124,25 @@ under these terms.
 "**trademark**" means trademarks, service marks, and similar rights.
 
 "**commercial use**" means using the software in any manner that primarily intends 
-to generate revenue. This includes, but is not limited to, using the software 
-in any business environment, using the software to create or deliver commercial 
-products or services, or as part of a for-profit activity. Commercial use 
-also encompasses the use of the software by any organization, including 
-for-profit, non-profit, or educational institutions, when used to perform 
+to generate revenue or support business operations. This includes, but is not 
+limited to, using the software in any business environment, using the software 
+to create or deliver commercial products or services, or as part of a for-profit 
+activity. Commercial use also encompasses the use of the software by any organization, 
+including for-profit, non-profit, or educational institutions, when used to perform 
 their operational functions.
 
-"**personal use**" means using the software for individual purposes that are not 
-intended to generate revenue. This includes, but is not limited to, use of the 
-software for learning, personal projects, or as part of non-commercial 
-activities at home. Personal use is applicable only when the software is used 
-by a private individual in a non-business, non-organizational, 
-and non-educational setting. Any use of the software that does not clearly fall 
-under the personal use definition as provided herein is deemed to be 
-commercial use.
+"**personal use**" or "**evaluation**" means using the software for individual 
+purposes that are not intended to generate revenue and do not suppport 
+business operations. This includes, but is not limited to, use of the software 
+for learning, education, personal projects, non-commercial activities at home, 
+or for time-limited evaluation. Any use of the software that does not clearly 
+fall under the personal use definition as provided herein is deemed to be commercial use.
 
 ---
 
-# AEONICS COMMERCIAL SOFTWARE LICENSE (ACSL) v0.1
+# AEONICS COMMERCIAL SOFTWARE LICENSE (ACSL) v0.2
 
-*Last updated: April 10, 2024*
+*Last updated: October 7, 2025*
 
 ## Acceptance
 
@@ -256,21 +254,19 @@ under these terms.
 "**trademark**" means trademarks, service marks, and similar rights.
 
 "**commercial use**" means using the software in any manner that primarily intends 
-to generate revenue. This includes, but is not limited to, using the software 
-in any business environment, using the software to create or deliver commercial 
-products or services, or as part of a for-profit activity. Commercial use 
-also encompasses the use of the software by any organization, including 
-for-profit, non-profit, or educational institutions, when used to perform 
+to generate revenue or support business operations. This includes, but is not 
+limited to, using the software in any business environment, using the software 
+to create or deliver commercial products or services, or as part of a for-profit 
+activity. Commercial use also encompasses the use of the software by any organization, 
+including for-profit, non-profit, or educational institutions, when used to perform 
 their operational functions.
 
-"**personal use**" means using the software for individual purposes that are not 
-intended to generate revenue. This includes, but is not limited to, use of the 
-software for learning, personal projects, or as part of non-commercial 
-activities at home. Personal use is applicable only when the software is used 
-by a private individual in a non-business, non-organizational, 
-and non-educational setting. Any use of the software that does not clearly fall 
-under the personal use definition as provided herein is deemed to be 
-commercial use.
+"**personal use**" or "**evaluation**" means using the software for individual 
+purposes that are not intended to generate revenue and do not suppport 
+business operations. This includes, but is not limited to, use of the software 
+for learning, education, personal projects, non-commercial activities at home, 
+or for time-limited evaluation. Any use of the software that does not clearly 
+fall under the personal use definition as provided herein is deemed to be commercial use.
 
 "**private agreement**" refers to a separate contractual agreement between you 
 and the licensor that specifies additional terms, conditions, and obligations 
