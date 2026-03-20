@@ -1,5 +1,6 @@
 package aeonics;
 
+import java.lang.ModuleLayer.Controller;
 import java.lang.module.Configuration;
 import java.lang.module.ModuleDescriptor;
 import java.lang.module.ModuleFinder;
@@ -109,10 +110,16 @@ public abstract class Plugin
 	        .configuration()
 	        .resolve(pluginsFinder, ModuleFinder.of(), pluginNames);
 
-		pluginLayer = ModuleLayer
-			.boot()
-			.defineModulesWithManyLoaders(pluginsConfiguration, new SharedPluginClassLoader());
+		Controller pluginController = ModuleLayer.defineModulesWithManyLoaders(pluginsConfiguration, List.of(ModuleLayer.boot()), new SharedPluginClassLoader());
+		pluginLayer = pluginController.layer();
 
+		for( String name : pluginNames )
+		{
+			Module m = pluginLayer.findModule(name).orElse(null);
+			if( m != null )
+				enableNativeAccess(pluginController, m);
+		}
+		
 		plugins = ServiceLoader
 	        .load(pluginLayer, Plugin.class)
 	        .stream()
@@ -139,6 +146,18 @@ public abstract class Plugin
 	public static List<Plugin> all()
 	{
 		return Collections.unmodifiableList(plugins);
+	}
+	
+	/**
+	 * Enable Module JNI.
+	 * This method is only available since Java 22 so use reflection to ensure compatibility with previous releases.
+	 * @param c the module controller
+	 * @param m the module
+	 */
+	private static void enableNativeAccess(Controller c, Module m)
+	{
+		try { c.getClass().getMethod("enableNativeAccess", Module.class).invoke(c, m); }
+		catch (Exception e) { /* ignore */ }
 	}
 	
 	// =========================================
