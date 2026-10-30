@@ -169,9 +169,9 @@ as provided herein is deemed to be commercial use.
 
 ---
 
-# AEONICS COMMERCIAL SOFTWARE LICENSE (ACSL) v0.5
+# AEONICS COMMERCIAL SOFTWARE LICENSE (ACSL) v0.6
 
-*Last updated: March 11, 2026*
+*Last updated: October 27, 2026*
 
 ## Acceptance
 
@@ -227,12 +227,39 @@ you have modified the software.
 These terms do not imply any licenses other than those expressly granted in
 these terms.
 
+## Continuity
+
+This section protects you if we can no longer stand behind the software. It applies
+when any of the following happens:
+
+- we cease to carry on business, are dissolved, or are declared bankrupt or placed
+  in liquidation;
+- we materially fail to provide the maintenance agreed in your private agreement,
+  and do not remedy that failure within ninety (90) days of your written notice.
+
+If you are not in breach of this license or your private agreement at that time,
+then for every version of the software you lawfully hold:
+
+- your license becomes perpetual, irrevocable, and royalty-free, and survives the
+  end of your private agreement;
+- you keep the rights to use, copy, and prepare derivative works of the software
+  for your internal business purposes, within the scope of your private agreement;
+- you may have third parties maintain, modify, and support the software on your
+  behalf, provided they use it only for that purpose.
+
+This section does not let you resell, redistribute, or make the software available
+as a service to third parties beyond what your private agreement allowed. It binds
+any successor or assignee of the software, and takes precedence over the Termination
+section below.
+
 ## Termination
 
 This license is conditional upon your compliance with its terms and the terms
 provided in your private agreement. Any breach will result in automatic termination
 of this license. Upon termination, you must cease all use of the software and, to
-the extent permitted by applicable law, destroy all copies.
+the extent permitted by applicable law, destroy all copies. Rights that have become
+perpetual under the Continuity section are not affected by the end of your private
+agreement.
 
 ## No Liability
 
