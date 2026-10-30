@@ -1,13 +1,18 @@
 package aeonics;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.ModuleLayer.Controller;
 import java.lang.module.Configuration;
 import java.lang.module.ModuleDescriptor;
 import java.lang.module.ModuleFinder;
+import java.lang.module.ModuleReader;
 import java.lang.module.ModuleReference;
 import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.ServiceLoader.Provider;
 import java.util.Set;
@@ -84,6 +89,11 @@ public abstract class Plugin
 	private static List<Plugin> plugins = null;
 	private static ModuleLayer pluginLayer = null;
 	private static AtomicBoolean initialized = new AtomicBoolean(false);
+
+	// package name -> the module holding it, for every module of the plugin layer and the boot module
+	private static Map<String, Module> packages = Collections.emptyMap();
+	// plugin module name -> the class entries of its jar ("a/b/C.class")
+	private static Map<String, Set<String>> classes = Collections.emptyMap();
 	
 	/**
 	 * Initializes the plugin loading mechanism.
@@ -91,6 +101,7 @@ public abstract class Plugin
 	public static void initialize()
 	{
 		if( !initialized.compareAndSet(false, true) ) return;
+		long loadStart = System.currentTimeMillis();
 		
 		String path = System.getProperty("AEONICS_PLUGIN_PATH");
 		if( path == null || path.isBlank() ) path = System.getenv("AEONICS_PLUGIN_PATH");
@@ -119,12 +130,20 @@ public abstract class Plugin
 			if( m != null )
 				enableNativeAccess(pluginController, m);
 		}
-		
+
+		// the index must exist before the first plugin class is loaded
+		long indexStart = System.currentTimeMillis();
+		index(pluginsConfiguration);
+		long indexStop = System.currentTimeMillis();
+
 		plugins = ServiceLoader
 	        .load(pluginLayer, Plugin.class)
 	        .stream()
 	        .map(Provider::get)
 	        .collect(Collectors.toList());
+		long loadStop = System.currentTimeMillis();
+		
+		System.out.println("{\"date\": " + System.currentTimeMillis() + ", \"level\": 800, \"type\": \"aeonics.Boot\", \"message\": \"" + plugins.size() + " plugins loaded in " + (loadStop-loadStart) + "ms, indexed in " + (indexStop-indexStart) + "ms.\"}");
 		
 		plugins
 			.forEach(p -> { try { p.start(); } catch(Exception e) { e.printStackTrace(); } });
@@ -147,7 +166,100 @@ public abstract class Plugin
 	{
 		return Collections.unmodifiableList(plugins);
 	}
-	
+
+	/**
+	 * Returns the class loader of the module that holds the specified class, among the plugin layer and the boot module.
+	 * <p>The module is found by the package of the class, which belongs to exactly one module. For plugin modules,
+	 * the class must also exist in the module, so that a name that does not exist is never handed to any class loader.
+	 * For the other modules, the class loader of the module decides.</p>
+	 * @param className the binary name of the class
+	 * @return the class loader of the module holding the class, or null if no module can hold it
+	 */
+	public static ClassLoader loaderOf(String className)
+	{
+		Module m = owner(className);
+		if( m == null ) return null;
+
+		Set<String> entries = classes.get(m.getName());
+		if( entries != null && !entries.contains(className.replace('.', '/') + ".class") ) return null;
+
+		return m.getClassLoader();
+	}
+
+	/**
+	 * Returns the class entries of the specified plugin module, as their path in the jar ("a/b/C.class").
+	 * @param moduleName the module name
+	 * @return the class entries of the module, or null if it is not a plugin module
+	 */
+	public static Set<String> classes(String moduleName)
+	{
+		return classes.get(moduleName);
+	}
+
+	/**
+	 * Returns the module that holds the package of the specified class.
+	 * @param className the binary name of the class
+	 * @return the module that holds the package of the class, or null if there is none
+	 */
+	private static Module owner(String className)
+	{
+		int dot = className.lastIndexOf('.');
+		if( dot < 0 ) return null;
+		return packages.get(className.substring(0, dot));
+	}
+
+	/**
+	 * Indexes the packages of every module in the plugin layer, and the classes of the plugin modules.
+	 * The boot module is indexed as a plugin since it provides {@link Boot#INSTANCE}.
+	 * @param configuration the plugin layer configuration
+	 */
+	private static void index(Configuration configuration)
+	{
+		Map<String, Module> p = new HashMap<>();
+		Map<String, Set<String>> c = new HashMap<>();
+
+		for( Module m : pluginLayer.modules() )
+		{
+			for( String pkg : m.getPackages() )
+				p.put(pkg, m);
+
+			boolean isPlugin = m.getDescriptor().provides().stream().anyMatch(s -> s.service().equals(Plugin.class.getName()));
+			if( isPlugin )
+				c.put(m.getName(), list(configuration.findModule(m.getName()).get().reference()));
+		}
+
+		Module boot = Plugin.class.getModule();
+		if( boot.isNamed() )
+		{
+			for( String pkg : boot.getPackages() )
+				p.put(pkg, boot);
+			c.put(boot.getName(), list(ModuleLayer.boot().configuration().findModule(boot.getName()).get().reference()));
+		}
+
+		packages = p;
+		classes = c;
+	}
+
+	/**
+	 * Lists the class entries of a module
+	 * @param reference the module reference
+	 * @return the class entries, excluding the module descriptor and the versioned entries of multi-release jars
+	 * @throws UncheckedIOException if the module content cannot be read
+	 */
+	private static Set<String> list(ModuleReference reference)
+	{
+		try( ModuleReader reader = reference.open() )
+		{
+			return reader.list()
+				.filter(e -> e.endsWith(".class") && !e.equals("module-info.class") && !e.startsWith("META-INF/"))
+				.collect(Collectors.toUnmodifiableSet());
+		}
+		catch(IOException e)
+		{
+			throw new UncheckedIOException("Cannot list the classes of module " + reference.descriptor().name(), e);
+		}
+	}
+
 	/**
 	 * Enable Module JNI.
 	 * This method is only available since Java 22 so use reflection to ensure compatibility with previous releases.
@@ -168,6 +280,7 @@ public abstract class Plugin
 	
 	/**
 	 * This custom ClassLoader will lookup "shared" classes in modules that are not recognized as a Plugin.
+	 * Plugins reach each other through their module 'requires' only.
 	 */
 	private static class SharedPluginClassLoader extends ClassLoader
 	{
@@ -175,43 +288,16 @@ public abstract class Plugin
 		{
 			super(Plugin.class.getClassLoader());
 		}
-		
-		private ThreadLocal<String> itself = new ThreadLocal<String>();
-		
+
 		@Override
-		protected Class<?> findClass(String name) throws ClassNotFoundException 
+		protected Class<?> findClass(String name) throws ClassNotFoundException
 		{
-			try { return super.findClass(name); }
-			catch(ClassNotFoundException e)
-			{
-				if( name.equals(itself.get()) )
-					throw e;
-				
-				for( Module m : getModuleLayer().modules() )
-				{
-					boolean isPlugin = false;
-					for( Plugin p : plugins )
-					{
-						if( p.name().equals(m.getName()) )
-						{
-							isPlugin = true;
-							break;
-						}
-					}
-					
-					if( !isPlugin )
-					{
-						try
-						{
-							itself.set(name);
-							return m.getClassLoader().loadClass(name);
-						}
-						catch(ClassNotFoundException x) { /* ignore */ }
-						finally { itself.remove(); }
-					}
-				}
-				throw e;
-			}
+			// only the owner of the package is asked: a module loader asked for a class of another package
+			// hands it back to this loader, and two threads doing so in opposite order deadlock
+			Module m = owner(name);
+			if( m == null || classes.containsKey(m.getName()) )
+				throw new ClassNotFoundException(name);
+			return m.getClassLoader().loadClass(name);
 		}
 	}
 }
