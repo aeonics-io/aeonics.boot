@@ -9,13 +9,17 @@ import java.lang.module.ModuleFinder;
 import java.lang.module.ModuleReader;
 import java.lang.module.ModuleReference;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.ServiceLoader.Provider;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -74,9 +78,11 @@ public abstract class Plugin
 	public abstract String description();
 	
 	/**
-	 * This method will be called by the lifecycle manager after all required dependencies
-	 * are met. You should register your callback functions for other lifecycle events in this
-	 * method.
+	 * This method is called once at boot. You should register your callback functions for the lifecycle events in this method.
+	 * <p>Plugins are started after the plugins their module requires, and by module name otherwise, so the handlers
+	 * a plugin registers for a phase run after those of the plugins it requires. A dependency that is not a module
+	 * requires (for instance on the managers, which any plugin may provide) is not ordered: do that work in a later
+	 * stage of the phase (before, on, after) or in a later phase.</p>
 	 */
 	protected abstract void start();
 	
@@ -140,8 +146,15 @@ public abstract class Plugin
 	        .load(pluginLayer, Plugin.class)
 	        .stream()
 	        .map(Provider::get)
-	        .collect(Collectors.toList());
+	        .collect(Collectors.toCollection(ArrayList::new));
 		long loadStop = System.currentTimeMillis();
+		
+		// the lifecycle handlers of each phase run in the order the plugins register them:
+		// start a plugin after the plugins it requires, and by name otherwise, the same way on every boot
+		Map<String, Integer> order = new HashMap<>();
+		for( String name : startOrder(pluginsConfiguration, pluginNames) )
+			order.put(name, order.size());
+		plugins.sort(Comparator.comparingInt(p -> order.getOrDefault(p.getClass().getModule().getName(), Integer.MAX_VALUE)));
 		
 		System.out.println("{\"date\": " + System.currentTimeMillis() + ", \"level\": 800, \"type\": \"aeonics.Boot\", \"message\": \"" + plugins.size() + " plugins loaded in " + (loadStop-loadStart) + "ms, indexed in " + (indexStop-indexStart) + "ms.\"}");
 		
@@ -150,6 +163,41 @@ public abstract class Plugin
 		
 		// add the boot plugin to the list
 		plugins.add(Boot.INSTANCE);
+	}
+	
+	/**
+	 * Orders the plugin modules so that every module comes after the plugin modules it requires.
+	 * Modules with no such constraint between them are ordered by name.
+	 * @param configuration the resolved plugin configuration
+	 * @param names the plugin module names
+	 * @return the module names in start order
+	 */
+	private static List<String> startOrder(Configuration configuration, Set<String> names)
+	{
+		Map<String, Set<String>> pending = new HashMap<>();
+		for( String name : names )
+		{
+			Set<String> requires = new HashSet<>();
+			ModuleDescriptor descriptor = configuration.findModule(name).get().reference().descriptor();
+			for( ModuleDescriptor.Requires r : descriptor.requires() )
+				if( names.contains(r.name()) ) requires.add(r.name());
+			pending.put(name, requires);
+		}
+		
+		List<String> order = new ArrayList<>();
+		TreeSet<String> ready = new TreeSet<>();
+		for( String name : names )
+			if( pending.get(name).isEmpty() ) ready.add(name);
+		
+		// the module system refuses cyclic requires, so every module is eventually ready
+		while( !ready.isEmpty() )
+		{
+			String next = ready.pollFirst();
+			order.add(next);
+			for( String name : names )
+				if( pending.get(name).remove(next) && pending.get(name).isEmpty() ) ready.add(name);
+		}
+		return order;
 	}
 	
 	/**
