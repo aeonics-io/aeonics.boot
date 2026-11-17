@@ -109,8 +109,8 @@ public abstract class Plugin
 		if( !initialized.compareAndSet(false, true) ) return;
 		long loadStart = System.currentTimeMillis();
 		
-		String path = System.getProperty("AEONICS_PLUGIN_PATH");
-		if( path == null || path.isBlank() ) path = System.getenv("AEONICS_PLUGIN_PATH");
+		String path = System.getProperty("AEONICS_PLUGIN__PATH");
+		if( path == null || path.isBlank() ) path = System.getenv("AEONICS_PLUGIN__PATH");
 		if( path == null || path.isBlank() ) path = "plugins";
 		
 		ModuleFinder pluginsFinder = ModuleFinder.of(Paths.get(path));
