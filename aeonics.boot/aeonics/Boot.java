@@ -61,16 +61,16 @@ public class Boot extends Plugin
 		{
 			System.out.println("Aeonics version " + VERSION +
 				"\n Usage with system properties:" +
-				"\n -DAEONICS_MANAGER_LOGGER_LEVEL=   The log level of the system" +
-				"\n -DAEONICS_PLUGIN_PATH=            The plugin folder path" +
+				"\n -DAEONICS_MANAGER_LOGGER__LEVEL=   The log level of the system" +
+				"\n -DAEONICS_PLUGIN__PATH=            The plugin folder path" +
 				"\n" +
 				"\nUsage with environment variables:" + 
-				"\n AEONICS_MANAGER_LOGGER_LEVEL      The log level of the system" +
-				"\n AEONICS_PLUGIN_PATH               The plugin folder path" +
+				"\n AEONICS_MANAGER_LOGGER__LEVEL      The log level of the system" +
+				"\n AEONICS_PLUGIN__PATH               The plugin folder path" +
 				"\n" +
 				"\nDefaults:" + 
-				"\n AEONICS_MANAGER_LOGGER_LEVEL:     700" +
-				"\n AEONICS_PLUGIN_PATH:              plugins" +
+				"\n AEONICS_MANAGER_LOGGER__LEVEL:     700" +
+				"\n AEONICS_PLUGIN__PATH:              plugins" +
 				"\n" + 
 				"Other specific properties may be required for some other plugins or managers");
 			return;
