@@ -121,7 +121,7 @@ public class Boot extends Plugin
 		}
 		catch(Throwable e)
 		{
-			while( e.getCause() != null ) e = e.getCause();
+			// the whole cause chain: the JDK prints each cause once, even in a chain that loops
 			e.printStackTrace(out);
 			System.exit(1);
 		}
